@@ -1,0 +1,163 @@
+/* The page supplies the chapter film. Keep the original editorial photographs,
+   diagrams and controls in the foreground and let the page show through the mats. */
+body.folio-home.portfolio-backdrop-on {
+  --film-copy: #fffaf0;
+  --film-secondary: #f2e9d9;
+  --film-warm: #ffd2a0;
+  --film-cool: #aeece0;
+  --film-line: rgb(255 240 218 / .38);
+  --film-panel: rgb(43 35 38 / .59);
+  --film-toolbar: rgb(34 28 35 / .67);
+  background-color: #353039;
+  color: var(--film-copy);
+}
+html[data-theme="dark"] body.folio-home.portfolio-backdrop-on {
+  --film-copy: #f8f6ff;
+  --film-secondary: #e2dfef;
+  --film-warm: #e4c1ff;
+  --film-cool: #a6dee9;
+  --film-line: rgb(222 216 255 / .32);
+  --film-panel: rgb(16 22 39 / .68);
+  --film-toolbar: rgb(15 21 36 / .76);
+  background-color: #121824;
+}
+
+.folio-home.portfolio-backdrop-on #main,
+.folio-home.portfolio-backdrop-on #main > :is(section, nav, details, .field-band, footer),
+.folio-home.portfolio-backdrop-on #main :is(
+  .hero-typeband, .hero-type-inner, .hero-intro, .hero-panorama, .hero-inner,
+  .folio-gallery-inner, .premiere-inner, .reel-inner, .experience-shell,
+  .lo-wrap, .lo-panorama, .lo-profile-frame, .lo-chapter-layout,
+  .lo-education-overview, .lo-learning-frame, .lo-toolkit-frame, .skill-practice,
+  .lo-paper-card, .work-cover, .cinema-projection, .premiere-heading,
+  .folio-contact-head, .folio-contact-title, .lo-contact-inner
+) {
+  background: transparent !important;
+}
+.folio-home.portfolio-backdrop-on #main :is(
+  .hero, .lo-profile-panorama, .lo-paper-panorama, .lo-skills-panorama,
+  .work-cover, .cinema-projection, .premiere-heading, #contact, .folio-contact-head
+)::before,
+.folio-home.portfolio-backdrop-on #main :is(.hero, .hero-art, .work-cover, .cinema-projection)::after {
+  background: transparent !important;
+}
+
+/* With the film active, its workspace fills both halves of the cover. The
+   subsequent desk spread still displays the five original workstation photos. */
+.folio-home.portfolio-backdrop-on #main .hero-art {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.folio-home.portfolio-backdrop-on #main .hero-art .hero-image,
+.folio-home.portfolio-backdrop-on #main .hero-photo-label { visibility: hidden; }
+.folio-home.portfolio-backdrop-on #main .hero-role,
+.folio-home.portfolio-backdrop-on #main :is(.hero-kicker, .intro-line, .specialty-list),
+.folio-home.portfolio-backdrop-on #home :is(.identifier, .nav > a:not(.menu-photo)),
+.folio-home.portfolio-backdrop-on #main .hero h1 {
+  color: var(--film-copy);
+  text-shadow: 0 2px 6px #10121caa;
+}
+.folio-home.portfolio-backdrop-on #main .hero h1 .name-segment:last-of-type,
+.folio-home.portfolio-backdrop-on #home .brand-period { color: var(--film-warm); }
+.folio-home.portfolio-backdrop-on #main .hero :is(.hero-role em, .name-dot) { color: var(--film-cool); }
+.folio-home.portfolio-backdrop-on #main .hero .name-flourish { stroke: var(--film-warm); }
+.folio-home.portfolio-backdrop-on #main .hero-kicker { color: var(--film-secondary); }
+.folio-home.portfolio-backdrop-on #home.mast,
+.folio-home.portfolio-backdrop-on #main .hero-bottom,
+.folio-home.portfolio-backdrop-on #main .field-band,
+.folio-home.portfolio-backdrop-on #main .lo-footer {
+  background: var(--film-toolbar) !important;
+  border-color: var(--film-line);
+  color: var(--film-copy);
+}
+.folio-home.portfolio-backdrop-on #home .nav.open,
+.folio-home.portfolio-backdrop-on #home .nav[data-open="true"] { background-color: #262833; }
+
+/* The full-bleed chapter covers formerly held a second still behind their
+   lettering. Keep that photographic detail faint enough to see the live shot. */
+.folio-home.portfolio-backdrop-on #main :is(
+  .work-cover > .window-photo, .cinema-projection > .cinema-booth,
+  .lo-skills-panorama > .lo-panorama-photo, .folio-contact-head > .lo-contact-photo
+) { opacity: .14 !important; }
+.folio-home.portfolio-backdrop-on #main :is(.cinema-work-cover > .cinema-code-detail, .lo-paper-image) {
+  opacity: .82;
+}
+
+.folio-home.portfolio-backdrop-on #main :is(
+  .work-cover .section-head, .cinema-projection-copy, .plate-head, .story-heading,
+  .experience-intro, .lo-about-copy, .lo-paper-copy, .lo-education-overview > .lo-head,
+  .lo-skill-heading, .lo-cert-heading, .skill-practice > h3, .lo-contact-inner,
+  .lo-panorama-ink, .field-index, .archive-head, .section-directory, .work-tools,
+  .premiere-foot, .lo-footer
+) {
+  color: var(--film-copy);
+  --ink: var(--film-copy);
+  --ink12: var(--film-copy);
+  --muted: var(--film-secondary);
+  --quiet: var(--film-secondary);
+  --soft-ink: var(--film-secondary);
+}
+.folio-home.portfolio-backdrop-on #main :is(
+  .plate-head, .story-heading, .experience-intro, .lo-about-copy,
+  .lo-paper-copy, .lo-panorama-ink, .lo-skill-heading,
+  .lo-cert-heading, .lo-education-overview > .lo-head,
+  .section-directory, .work-tools, .lo-footer
+) :is(h2, h3, h4, p, small, .section-label, .lo-kicker, .lo-lead, summary) {
+  color: var(--film-copy);
+  text-shadow: 0 1px 4px #0c101a9e;
+}
+.folio-home.portfolio-backdrop-on #main :is(.story-heading, .plate-head, .lo-about-copy, .lo-skill-heading, .lo-cert-heading, .experience-intro) em,
+.folio-home.portfolio-backdrop-on #main :is(.lo-education-overview > .lo-head, .lo-panorama-ink, .lo-cert-heading) .lo-title i {
+  color: var(--film-warm);
+}
+.folio-home.portfolio-backdrop-on #main :is(.section-directory, .lo-explore) > :is(summary, nav, a),
+.folio-home.portfolio-backdrop-on #main .lo-footer a {
+  color: var(--film-copy);
+  background-color: var(--film-panel);
+}
+
+/* Long-form copy sits on small translucent pages. The film stays visible in
+   their margins and through the card surface throughout the reading position. */
+.folio-home.portfolio-backdrop-on #main :is(
+  .project-card, .pf-lead, .pf-details, .lo-employer, .experience-copy,
+  .lo-paper-copy, .lo-school, .lo-education-notes, .lo-tool-group,
+  .skill-example, .lo-cert, .lo-research-method, .desk-copy
+) {
+  background: var(--film-panel) !important;
+  border-color: var(--film-line);
+  color: var(--film-copy);
+  --ink12: var(--film-copy);
+  --quiet: var(--film-secondary);
+  --edu-ink: var(--film-copy);
+}
+.folio-home.portfolio-backdrop-on #main :is(.pf-lead, .pf-details) { background: transparent !important; }
+.folio-home.portfolio-backdrop-on #main :is(
+  .pf-title, .card-description, .pf-notes, .experience-copy, .lo-education-notes,
+  .lo-paper-copy, .lo-tool-group, .skill-example, .lo-cert, .lo-research-method
+) :is(h2, h3, h4, p, .lo-kicker, .lo-text, .lo-lead, .pf-label),
+.folio-home.portfolio-backdrop-on #main :is(.card-description, .lo-paper-copy .lo-journal-line, .lo-grade) {
+  color: var(--film-copy);
+}
+.folio-home.portfolio-backdrop-on #main :is(
+  .paper-spread .lo-plate-caption, .paper-spread .lo-plate-caption a,
+  .edu9-credit-group .lo-atlas-credit, .art-credit a,
+  .pf-title h3 a, .pf-brief dt, .pf-brief dd, .pf-brief h4, .lo-explore small
+) {
+  color: var(--film-copy);
+  text-shadow: 0 1px 4px #0c101aa8;
+}
+.folio-home.portfolio-backdrop-on #main :is(.paper-spread .lo-plate-caption, .art-credit) {
+  background: var(--film-toolbar);
+  padding: .25rem .5rem;
+}
+.folio-home.portfolio-backdrop-on #main .pf-diagram :is(h4, p.pf-label) {
+  color: #263037;
+  text-shadow: none;
+}
+.folio-home.portfolio-backdrop-on #main .lo-tool-group li {
+  background: var(--film-toolbar);
+  color: var(--film-secondary);
+  border-color: var(--film-line);
+}
+.folio-home.portfolio-backdrop-on #main .story-stage { background-color: var(--film-panel); }

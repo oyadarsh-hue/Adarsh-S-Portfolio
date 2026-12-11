@@ -1,0 +1,75 @@
+/* The viewport film provides the canvas. Keep each project still, document,
+   and working control on its own reading surface. */
+@media screen {
+  body.portfolio-backdrop-on.edition-v12 {
+    --backdrop-paper: color-mix(in srgb, var(--elevated) 77%, transparent);
+    --backdrop-night: rgb(16 31 36 / 77%);
+  }
+
+  /* Several earlier editions give these full-width elements theme-specific
+     opaque backgrounds. Clear those canvases in light and dark mode. */
+  body.portfolio-backdrop-on.edition-v12 :is(
+    .case-v3, .recruiter-main, .tool-main, #studio,
+    .case-splash, .summary-hero, .tool-hero, .studio-intro, .lost-cover
+  ) {
+    background: transparent !important;
+  }
+
+  body.portfolio-backdrop-on.edition-v12 :is(.case-splash, .summary-hero, .tool-hero, .studio-intro) {
+    padding-block-start: clamp(2rem, 9svh, 6.5rem);
+    padding-block-end: clamp(1.5rem, 5svh, 4rem);
+    border-bottom-color: rgb(227 243 240 / 36%);
+  }
+
+  /* These are decorative full-bleed stills. The foreground portrait, tool
+     photograph, 404 photograph and project plates keep their original colors. */
+  body.portfolio-backdrop-on.edition-v12 :is(.tool-hero, .summary-hero) > .interior-scene {
+    visibility: hidden;
+  }
+
+  /* Ink and highlights are local to copy printed directly over the film. */
+  body.portfolio-backdrop-on.edition-v12 :is(
+    .cover-copy, .case-contact-sheet, .summary-intro, .summary-detail,
+    .tool-hero > div:not(.interior-scene), .studio-intro-copy, .lost-cover main
+  ) {
+    --text: #fffcf4;
+    --ink: #fffcf4;
+    --muted: #e4ece7;
+    --ink-accent: #bcf1d9;
+    --cobalt: #bcf1d9;
+    --border: rgb(222 239 232 / 54%);
+    color: var(--text);
+    text-shadow: 0 1px 4px rgb(6 15 19 / 82%);
+  }
+  body.portfolio-backdrop-on.edition-v12 .case-contact-sheet :is(h2, strong),
+  body.portfolio-backdrop-on.edition-v12 .lost-cover main :is(h1, p),
+  body.portfolio-backdrop-on.edition-v12 .studio-intro-copy h1 {
+    color: var(--text);
+  }
+  body.portfolio-backdrop-on.edition-v12 .tool-hero .ed-title .im-word { color: inherit; }
+  body.portfolio-backdrop-on.edition-v12 :is(.studio-intro-copy .stage-nav, .lost-cover .interior-credit) {
+    color: #e7f7ef;
+  }
+  body.portfolio-backdrop-on.edition-v12 :is(a, button) { text-shadow: none; }
+
+  /* The surrounding gutters show the film throughout the page. The local
+     tint behind dense text follows the active reading theme. */
+  body.portfolio-backdrop-on.edition-v12 :is(
+    .case-brief, .case-v3 .chapter, .recruiter-main > .summary-section,
+    .tool-section, .source-panel, .translation-panel, .activity
+  ) {
+    background: var(--backdrop-paper);
+  }
+  body.portfolio-backdrop-on.edition-v12 :is(.case-v3 .film-chapter, .export-panel, .summary-facts, .lost-destinations) {
+    background: var(--backdrop-night);
+  }
+  body.portfolio-backdrop-on.edition-v12 .case-brief :is(.case-lead, .case-role),
+  body.portfolio-backdrop-on.edition-v12 .next-chapter,
+  body.portfolio-backdrop-on.edition-v12 .case-v3 .next-chapter > p {
+    color: var(--text);
+  }
+  body.portfolio-backdrop-on.edition-v12 :is(.tool-footer, .studio-footer, .summary-footer) {
+    background: var(--bg);
+    color: var(--text);
+  }
+}

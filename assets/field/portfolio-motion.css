@@ -1,75 +1,46 @@
-/* One active scene sits inside its section's stacking context, below its text and controls. */
-.portfolio-ambient-host { isolation: isolate; }
-.portfolio-ambient-host.portfolio-ambient-relative { position: relative; }
-.portfolio-ambient-host > .portfolio-ambient {
-  position: absolute;
+/* The video occupies the viewport inside the body's stacking context. Content
+   scrolls over it and keeps its native layout, hit targets and scroll anchors. */
+body.portfolio-backdrop-on {
+  isolation: isolate;
+  background: #16202a;
+}
+body.portfolio-backdrop-on > .portfolio-backdrop {
+  position: fixed;
+  inset: 0;
   z-index: -1;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: min(100%, 100vh);
-  height: min(100%, 100dvh);
-  border-radius: inherit;
   overflow: hidden;
   pointer-events: none;
-  background-color: var(--ambient-color);
-  background-image: var(--ambient-poster);
-  background-position: center;
-  background-size: cover;
-  opacity: .8;
-  -webkit-mask-image: linear-gradient(100deg, #000c, #0006 7%, #0005 22%, #0005 84%, #0007 94%, #000d);
-  mask-image: linear-gradient(100deg, #000c, #0006 7%, #0005 22%, #0005 84%, #0007 94%, #000d);
+  background: #16202a var(--scene-poster, none) center / cover no-repeat;
 }
-/* Keep the film visible through the original chapter mats while retaining
-   the darker reading surface behind the white portrait heading. */
-#about.portfolio-ambient-host .lo-profile-panorama,
-#publication.portfolio-ambient-host .paper-spread,
-#education.portfolio-ambient-host .lo-chapter-layout,
-#education.portfolio-ambient-host .lo-education-overview { background: transparent; }
-#about.portfolio-ambient-host .lo-profile-panorama::before {
-  background: linear-gradient(110deg, #211d32df, #332b5090);
-}
-.portfolio-ambient::after {
-  content: "";
-  position: absolute;
-  inset: -22%;
-  background: linear-gradient(var(--ambient-angle), transparent 25%, var(--ambient-color) 48%, transparent 64%);
-  mix-blend-mode: soft-light;
-  pointer-events: none;
-  opacity: .65;
-}
-.portfolio-ambient[data-moving]::after { animation: ambient-light-shift 11s ease-in-out infinite alternate; }
-@keyframes ambient-light-shift {
-  from { transform: translate(-6%, 0) rotate(-4deg); }
-  to { transform: translate(6%, 3%) rotate(4deg); }
-}
-.hero-art.portfolio-ambient-host > .portfolio-ambient[data-art] {
-  z-index: 1;
-  opacity: .84;
-  -webkit-mask-image: linear-gradient(100deg, #0009, #000f);
-  mask-image: linear-gradient(100deg, #0009, #000f);
-}
-/* The inline screen keeps the original frame. Its ambient projection fills
-   the section behind the copy and comes from the same decoded video. */
-.portfolio-film-player {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.portfolio-ambient > .portfolio-film-player,
-.portfolio-ambient > .portfolio-projection {
+.portfolio-backdrop::after {
+  content: '';
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  --film-fit: cover;
+  background: linear-gradient(105deg, rgb(8 14 24 / 58%), rgb(8 14 24 / 42%) 60%, rgb(8 14 24 / 46%));
 }
-.portfolio-ambient > .portfolio-projection { visibility: hidden; }
-.portfolio-ambient[data-projected] > .portfolio-projection { visibility: visible; }
-@media (prefers-reduced-motion: reduce) {
-  .portfolio-ambient[data-moving]::after { animation: none; }
+:root[data-theme="dark"] .portfolio-backdrop::after {
+  background: linear-gradient(105deg, rgb(3 7 16 / 66%), rgb(3 7 16 / 48%) 60%, rgb(3 7 16 / 52%));
 }
+body.portfolio-backdrop-on > button.portfolio-motion-toggle {
+  position: fixed;
+  right: max(.75rem, env(safe-area-inset-right));
+  bottom: max(.75rem, env(safe-area-inset-bottom));
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #e2e9e7 !important;
+  border-radius: 50%;
+  color: white !important;
+  background: #234b50 !important;
+  box-shadow: 0 2px 8px #0d121b80;
+  cursor: pointer;
+}
+.portfolio-motion-toggle svg { width: 18px; height: 18px; fill: currentColor; }
+.portfolio-motion-toggle:focus-visible { outline-offset: 3px; }
 @media print {
-  .portfolio-ambient-host > .portfolio-ambient { display: none; }
+  body.portfolio-backdrop-on { background: white; }
+  .portfolio-backdrop, .portfolio-motion-toggle { display: none !important; }
 }
