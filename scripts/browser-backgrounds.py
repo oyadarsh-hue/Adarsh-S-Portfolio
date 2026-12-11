@@ -51,6 +51,15 @@ def scroll(page, y):
     page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
 
 
+def wait_for_ambient(page, name):
+    page.wait_for_function("""name => {
+        const layer = document.querySelector('.portfolio-ambient');
+        const video = layer?.shadowRoot?.querySelector('video');
+        return layer?.dataset.scene === name && video?.currentSrc.endsWith('/' + name + '.mp4')
+            && video.muted && video.playsInline && !video.paused && video.currentTime > 0;
+    }""", arg=name)
+
+
 def verify_development_photos(page, test):
     hero_photos = page.locator(".hero-image[data-scene]")
     desk_photos = page.locator(".scene-strip img[data-desk-image]")
@@ -548,7 +557,21 @@ with run_suite("backgrounds") as (browser, test):
             lambda req: requests.append(req.url) if req.url.endswith((".mp4", ".part")) else None,
         )
         test.visit(page)
-        test.check(not requests, "Video and master parts wait for a play or quality action")
+        wait_for_ambient(page, 'hero')
+        test.check(set(requests) == {test.base + 'assets/ambient/hero.mp4'},
+                   'Only the visible hero background streams before a foreground film is selected')
+        desk = page.locator('#development-in-focus')
+        scroll(page, desk.evaluate('e => e.getBoundingClientRect().top + scrollY'))
+        wait_for_ambient(page, 'development-in-focus')
+        control = page.locator('.portfolio-motion-toggle')
+        control.click()
+        expect(control).to_have_attribute('aria-pressed', 'true')
+        expect(page.locator('.portfolio-ambient video')).to_have_js_property('paused', True)
+        control.click()
+        wait_for_ambient(page, 'development-in-focus')
+        scroll(page, 0)
+        wait_for_ambient(page, 'hero')
+        test.check(True, 'Scrolling selects and restores the matching film, and the motion toggle pauses and resumes it')
         far_still = frame_for(page,"sslc").locator(".still-options button").first
         expect(far_still).to_be_attached()
         test.check(far_still.evaluate("b=>getComputedStyle(b).backgroundImage==='none'"),
@@ -729,7 +752,11 @@ with run_suite("backgrounds") as (browser, test):
 
     with browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce") as context:
         page = test.page(context)
+        ambient_requests = []
+        page.on('request', lambda req: ambient_requests.append(req.url) if '/assets/ambient/' in req.url else None)
         test.visit(page, "?film=journey#showreel")
+        expect(page.locator('.portfolio-ambient video')).to_have_js_property('paused', True)
+        test.check(not ambient_requests, 'Reduced motion displays the still without downloading a background film')
         journey = frame_for(page, "journey")
         test.check(
             journey.evaluate(

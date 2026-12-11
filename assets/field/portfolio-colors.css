@@ -1,0 +1,132 @@
+/* Six print-ink colors tie actions and photographic mounts to the portfolio. */
+:root {
+  --folio-indigo: #5141a6;
+  --folio-teal: #08675f;
+  --folio-berry: #9c315d;
+  --folio-copper: #934419;
+  --folio-blue: #195b9b;
+  --folio-plum: #75438d;
+  --action-paper: #fffaf3;
+  --action-ink: #211d2a;
+  --mount: var(--folio-indigo);
+  --mount-strength: 100%;
+}
+
+:root[data-theme="dark"] {
+  --action-paper: #24212b;
+  --action-ink: #fffaf4;
+  --mount-strength: 60%;
+}
+
+/* Siblings get different inks. Repeated actions keep a recognizable color. */
+:where(a, button, summary) { --action: var(--folio-indigo); }
+:where(a, button):nth-child(6n + 2) { --action: var(--folio-teal); }
+:where(a, button):nth-child(6n + 3) { --action: var(--folio-berry); }
+:where(a, button):nth-child(6n + 4) { --action: var(--folio-copper); }
+:where(a, button):nth-child(6n + 5) { --action: var(--folio-blue); }
+:where(a, button):nth-child(6n) { --action: var(--folio-plum); }
+
+:is(a[download], .hero-cv, .download, #saveText, #sourceWav) { --action: var(--folio-teal); }
+:is(.mast-contact, a[href^="mailto:"], #speak) { --action: var(--folio-berry); }
+:is(.watch-new, .cinema-index-link, .archive-shortcut, #render) { --action: var(--folio-copper); }
+:is(.theme-toggle, #themeButton, #theme, #translate) { --action: var(--folio-plum); }
+:is(.menu-button, a[href*="linkedin.com"], #transcribe) { --action: var(--folio-blue); }
+:is(.campus-dismiss, #cancel, #clearProjects) { --action: var(--folio-berry); }
+
+/* The navigation keeps its light footprint while carrying the action colors. */
+.nav#nav > a:not(.menu-photo)::after {
+  background: color-mix(in srgb, var(--action) 75%, var(--action-ink));
+  transform: scaleX(.30);
+}
+.nav#nav > a:not(.menu-photo):is(:hover, :focus-visible, [aria-current])::after {
+  transform: scaleX(1);
+}
+:is(.industry-thumb, [data-frame-time]) {
+  border-color: color-mix(in srgb, var(--action) 70%, var(--action-paper)) !important;
+}
+
+/* Only text controls take a fill. Frame-seek buttons keep their photographs. */
+:is(
+  button:not(.industry-thumb, [data-frame-time]), .mast-contact, .hero-links > a,
+  .hero-shortcuts > a, .desk-start, .cinema-index-link, .archive-shortcut,
+  .screen-actions > a, .card-links > a, .pf-evidence-link, .lo-links > .lo-link,
+  .lo-atlas-save, .campus-view-actions > a, .studio-top nav > a, .download,
+  .v8-cover-actions > a, .actions > .button, .tool-actions > a,
+  .summary-actions > a, .summary-explore > a, .proof-links > a,
+  .evidence-links > a, .return-home, .lo-more-certs > summary
+) {
+  --action-fill: color-mix(in srgb, var(--action) 13%, var(--action-paper));
+  --action-text: var(--action-ink);
+  /* Earlier homepage and case editions set these properties with ID selectors. */
+  background-color: var(--action-fill) !important;
+  color: var(--action-text) !important;
+  border-color: color-mix(in srgb, var(--action) 72%, var(--action-ink)) !important;
+}
+
+:is(.hero-shortcuts > a, .card-links > a, .pf-evidence-link, .proof-links > a, .evidence-links > a) {
+  padding: .38em .65em;
+  border: 1px solid;
+  border-radius: .3rem;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Solid ink indicates primary actions and the currently selected option. */
+:is(
+  .mast-contact, .coral-btn, .hero-cv, .watch-new, .desk-start, .return-home,
+  .button.primary, .tool-actions .primary, .summary-primary, .actions .primary,
+  .download, .lo-atlas-save, .lo-more-certs > summary,
+  button[aria-pressed="true"], button[aria-selected="true"],
+  button[aria-checked="true"], .story-controls button[aria-current="true"],
+  .story-controls button.active
+) {
+  --action-fill: var(--action);
+  --action-text: white;
+}
+
+:is(button[aria-pressed="true"], button[aria-selected="true"], button[aria-current="true"]):not(.industry-thumb, [data-frame-time]) {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  :is(button:enabled, .hero-links > a, .mast-contact, .hero-shortcuts > a,
+      .summary-actions > a, .v8-cover-actions > a, .tool-actions > a,
+      .screen-actions > a, .card-links > a, .actions > .button):hover {
+    text-decoration: underline;
+    text-underline-offset: .18em;
+  }
+}
+
+:is(a, button, select, input, summary):focus-visible {
+  outline: 3px solid #186bce !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff !important;
+}
+
+/* Colored edges sit outside the image area and never tint the content. */
+:is(#development-in-focus, #about, #experience, #source, .source-panel, [data-pf="assenttag"], [data-project="assenttag"]) { --mount: var(--folio-teal); }
+:is(#photo-story, #skills, #contact, .translation-panel, [data-pf="quietnote"], [data-project="quietnote"]) { --mount: var(--folio-berry); }
+:is(#new-films, #publication, #education, [data-pf="epigraphix-ai"], [data-project="epigraphix-ai"]) { --mount: var(--folio-copper); }
+:is(#project-gallery, #skill-practice, #certifications, .export-panel, [data-pf="aegisforge-x"], [data-project="aegisforge-x"]) { --mount: var(--folio-blue); }
+:is(#showreel, [data-pf="deciphera"], [data-project="deciphera"]) { --mount: var(--folio-plum); }
+
+:is(
+  .hero-portrait, .desk-spread, .plate-link, .folio-journal-print, .screen-card,
+  .project-card[data-pf], .lo-portrait-print, .lo-film-print, .industry-photo-panel,
+  .lo-tool-group, .skill-example, .lo-school, .lo-cert, .case-plate, .pf-case-frame,
+  .studio-monitor, .studio-page .panel, .summary-photo-frame, .role-card,
+  .tool-intro-note, .tool-section, .lost-cover
+) {
+  border-color: color-mix(in srgb, var(--mount) 62%, #bcab9e) !important;
+  border-inline-start: 3px solid color-mix(in srgb, var(--mount) var(--mount-strength), white) !important;
+}
+
+@media (forced-colors: active) {
+  :is(a, button, select, input, summary):focus-visible { outline-color: Highlight !important; }
+}
