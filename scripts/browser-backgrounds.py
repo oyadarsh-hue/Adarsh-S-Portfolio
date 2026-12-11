@@ -53,9 +53,10 @@ def scroll(page, y):
 
 def wait_for_ambient(page, name):
     page.wait_for_function("""name => {
-        const layer = document.querySelector('.portfolio-ambient');
-        const video = layer?.shadowRoot?.querySelector('video');
-        return layer?.dataset.scene === name && video?.currentSrc.endsWith('/' + name + '.mp4')
+        const viewer = document.querySelector('.portfolio-film-viewer');
+        const video = document.querySelector('.portfolio-film-player')?.shadowRoot?.querySelector('video');
+        return viewer?.dataset.scene === name && video?.currentSrc
+            && new URL(video.currentSrc).pathname.endsWith('/' + name + '.mp4')
             && video.muted && video.playsInline && !video.paused && video.currentTime > 0;
     }""", arg=name)
 
@@ -554,20 +555,42 @@ with run_suite("backgrounds") as (browser, test):
         requests = []
         page.on(
             "request",
-            lambda req: requests.append(req.url) if req.url.endswith((".mp4", ".part")) else None,
+            lambda req: requests.append(req.url) if urlsplit(req.url).path.endswith((".mp4", ".part")) else None,
         )
         test.visit(page)
         wait_for_ambient(page, 'hero')
-        test.check(set(requests) == {test.base + 'assets/ambient/hero.mp4'},
+        test.check({urlsplit(url).path for url in requests} == {urlsplit(test.base).path + 'assets/ambient/hero.mp4'},
                    'Only the visible hero background streams before a foreground film is selected')
+        player = page.locator('.portfolio-film-player video')
+        test.check(player.evaluate('''video => {
+            const host = video.getRootNode().host;
+            const frame = host.closest('.portfolio-film-frame');
+            const box = video.getBoundingClientRect();
+            return frame && getComputedStyle(video).objectFit === 'contain'
+                && Math.abs(box.width / box.height - video.videoWidth / video.videoHeight) < .02
+                && [frame, host, video].every(e => +getComputedStyle(e).opacity === 1)
+                && box.width > 200 && box.top >= 0 && box.bottom <= innerHeight;
+        }'''), 'The whole 16:9 animation is visible at native color on first view')
+        original = player.element_handle()
+        page.get_by_role('button', name='Expand animation', exact=True).click()
+        expect(page.locator('dialog[open] .portfolio-film-player video')).to_have_count(1)
+        page.keyboard.press('Escape')
+        expect(page.locator('dialog[open]')).to_have_count(0)
+        test.check(page.evaluate("v => document.querySelector('.portfolio-film-frame .portfolio-film-player').shadowRoot.querySelector('video') === v", original),
+                   'Escape returns the same video to its inline frame')
+        original.dispose()
         desk = page.locator('#development-in-focus')
         scroll(page, desk.evaluate('e => e.getBoundingClientRect().top + scrollY'))
         wait_for_ambient(page, 'development-in-focus')
         control = page.locator('.portfolio-motion-toggle')
-        control.click()
+        # Pointer taps on the pinned toolbar must keep the current scroll position.
+        # Locator.click() scrolls the sticky element toward its document origin.
+        bounds = control.bounding_box()
+        x, y = bounds['x'] + bounds['width'] / 2, bounds['y'] + bounds['height'] / 2
+        page.mouse.click(x, y)
         expect(control).to_have_attribute('aria-pressed', 'true')
-        expect(page.locator('.portfolio-ambient video')).to_have_js_property('paused', True)
-        control.click()
+        expect(player).to_have_js_property('paused', True)
+        page.mouse.click(x, y)
         wait_for_ambient(page, 'development-in-focus')
         scroll(page, 0)
         wait_for_ambient(page, 'hero')
@@ -755,7 +778,7 @@ with run_suite("backgrounds") as (browser, test):
         ambient_requests = []
         page.on('request', lambda req: ambient_requests.append(req.url) if '/assets/ambient/' in req.url else None)
         test.visit(page, "?film=journey#showreel")
-        expect(page.locator('.portfolio-ambient video')).to_have_js_property('paused', True)
+        expect(page.locator('.portfolio-film-player video')).to_have_js_property('paused', True)
         test.check(not ambient_requests, 'Reduced motion displays the still without downloading a background film')
         journey = frame_for(page, "journey")
         test.check(

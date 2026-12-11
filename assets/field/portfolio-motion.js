@@ -2,7 +2,7 @@
   'use strict';
 
   const config = window.portfolioScenes;
-  if (!config || !document.currentScript) return;
+  if (!config || !document.currentScript || !window.createPortfolioViewer) return;
   const root = document.documentElement;
   const site = new URL('../../', document.currentScript.src);
   const url = path => path ? new URL(path, site).href : '';
@@ -35,15 +35,22 @@
   const layer = document.createElement('div');
   layer.className = 'portfolio-ambient';
   layer.setAttribute('aria-hidden', 'true');
-  // Isolate ambient media from document-wide foreground film and narration controls.
-  const shadow = layer.attachShadow({mode: 'open'});
+  // One decoder drives the full frame and its smaller background projection.
+  const projection = document.createElement('canvas');
+  projection.className = 'portfolio-projection';
+  projection.width = 480;
+  projection.height = 270;
+  const canvas = projection.getContext('2d', {alpha: false});
+  layer.append(projection);
+
+  const player = document.createElement('div');
+  player.className = 'portfolio-film-player';
+  const shadow = player.attachShadow({mode: 'open'});
   const sheet = document.createElement('style');
-  sheet.textContent = 'video{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s ease}' +
-    ':host([data-ready]) video{opacity:1}@media(prefers-reduced-motion:reduce){video{transition:none}}';
+  sheet.textContent = 'video{display:block;width:100%;height:100%;object-fit:var(--film-fit,contain);background:#111}';
   const video = document.createElement('video');
   video.playsInline = true;
-  video.defaultMuted = true;
-  video.muted = true;
+  video.muted = video.defaultMuted = true;
   video.loop = true;
   video.preload = 'none';
   video.disablePictureInPicture = true;
@@ -57,60 +64,133 @@
     try { return localStorage.getItem(storageKey) === 'true'; } catch { return false; }
   }
   let paused = readPause();
-  const control = document.createElement('button');
-  control.type = 'button';
-  control.className = 'portfolio-motion-toggle';
-  control.setAttribute('aria-label', 'Pause background motion');
-  document.body.append(control);
-
-  let current = null;
-  let source = '';
-  let attempted = false;
+  let manualScene = '';
+  let blocked = false;
   let foreground = false;
+  let current = null;
+  let mount = null;
+  let source = '';
+  let attempt = null;
   let frame = 0;
-  function stopPlayback(unload) {
-    attempted = false;
+  let projectionFrame = 0;
+  let lastDraw = -Infinity;
+
+  const viewer = window.createPortfolioViewer({
+    onPlay: togglePlayback,
+    onCollapse: setSurface,
+    onExpand: setSurface
+  });
+
+  function wantsStatic() {
+    return preference.matches || connection?.saveData || root.classList.contains('paused') ||
+      root.dataset.motion === 'paused' || document.body.dataset.motion === 'paused';
+  }
+
+  function setSurface() {
+    const target = viewer.expanded ? viewer.expandedSurface : viewer.collapsed ? layer : viewer.inlineSurface;
+    if (target !== player.parentNode) {
+      target.append(player);
+      attempt = null;
+    }
+    if (target === layer) layer.removeAttribute('data-projected');
+    syncPlayback();
+  }
+
+  function project(now) {
+    if (!canvas || player.parentNode === layer || viewer.expanded || document.hidden || !mount ||
+        video.readyState < 2 || video.currentSrc !== source) return;
+    const bounds = mount.getBoundingClientRect();
+    if (bounds.bottom <= 0 || bounds.top >= innerHeight || now - lastDraw < 80) return;
+    canvas.drawImage(video, 0, 0, projection.width, projection.height);
+    layer.setAttribute('data-projected', '');
+    lastDraw = now;
+  }
+  function drawFrame(now) {
+    projectionFrame = 0;
+    if (video.paused || player.parentNode === layer || viewer.expanded || document.hidden) return;
+    project(now);
+    if (video.requestVideoFrameCallback) projectionFrame = video.requestVideoFrameCallback(drawFrame);
+  }
+  function stopDrawing() {
+    if (projectionFrame) video.cancelVideoFrameCallback?.(projectionFrame);
+    projectionFrame = 0;
+  }
+
+  function stopPlayback(unload = false) {
+    attempt = null;
     video.pause();
+    stopDrawing();
+    viewer.setPlaying(false);
     if (unload && source) {
       source = '';
-      layer.removeAttribute('data-ready');
       video.removeAttribute('src');
       video.load();
+      layer.removeAttribute('data-projected');
     }
   }
-
   function syncPlayback() {
-    const staticOnly = preference.matches || connection?.saveData || root.classList.contains('paused') ||
-      root.dataset.motion === 'paused' || document.body.dataset.motion === 'paused';
-    const run = current && !staticOnly && !paused && !foreground && !document.hidden;
-    layer.toggleAttribute('data-moving', Boolean(run));
-    control.hidden = Boolean(staticOnly);
-    control.setAttribute('aria-pressed', String(paused));
-    control.title = paused ? 'Resume background motion' : 'Pause background motion';
-    if (!run) {
-      stopPlayback(staticOnly || !current);
+    if (!current) return;
+    const automaticOff = wantsStatic() && manualScene !== current.key;
+    if (automaticOff || paused || blocked || foreground || document.hidden) {
+      layer.removeAttribute('data-moving');
+      stopPlayback(automaticOff);
       return;
     }
-    const next = url(current.scene.src);
-    if (!next) return;
-    if (source !== next) {
-      layer.removeAttribute('data-ready');
-      source = next;
-      video.src = next;
-      attempted = false;
+    if (!source) {
+      const src = new URL(current.scene.src, site);
+      src.searchParams.set('v', '2');
+      source = src.href;
+      video.src = source;
     }
-    if (!attempted) {
-      attempted = true;
-      video.play().catch(() => {
-        // A rejected autoplay leaves the scene's still and animated light visible.
-      });
+    if (!video.paused) {
+      viewer.setPlaying(true);
+      layer.setAttribute('data-moving', '');
+      if (!projectionFrame) drawFrame(performance.now());
+      return;
     }
+    if (attempt) return;
+    const token = {};
+    attempt = token;
+    video.play().then(() => {
+      if (attempt === token) attempt = null;
+    }, error => {
+      if (attempt !== token) return;
+      attempt = null;
+      // Safari can require a gesture in Low Power Mode. Keep an actionable Play button.
+      if (error.name !== 'AbortError') blocked = true;
+      viewer.setPlaying(false);
+      layer.removeAttribute('data-moving');
+    });
   }
-
+  function togglePlayback() {
+    if (!current) return;
+    const starting = video.paused;
+    paused = !starting;
+    blocked = false;
+    manualScene = starting ? current.key : '';
+    try { localStorage.setItem(storageKey, String(paused)); } catch { /* Session-only preference. */ }
+    attempt = null;
+    syncPlayback(); // Keep play() within the click for gesture-gated mobile browsers.
+  }
   video.addEventListener('playing', () => {
-    if (source && video.currentSrc === source) layer.setAttribute('data-ready', '');
+    viewer.setPlaying(true);
+    layer.setAttribute('data-moving', '');
+    if (!projectionFrame) drawFrame(performance.now());
   });
-  video.addEventListener('error', () => layer.removeAttribute('data-ready'));
+  video.addEventListener('pause', () => {
+    if (!video.paused) return;
+    viewer.setPlaying(false);
+    layer.removeAttribute('data-moving');
+    stopDrawing();
+  });
+  video.addEventListener('error', () => {
+    if (!video.error || !source) return;
+    blocked = true;
+    stopPlayback(true);
+  });
+  if (!video.requestVideoFrameCallback) {
+    video.addEventListener('timeupdate', () => project(performance.now()));
+  }
 
   function chooseStage() {
     const line = innerHeight * .48;
@@ -118,7 +198,7 @@
     let distance = Infinity;
     for (const stage of stages) {
       const rect = stage.element.getBoundingClientRect();
-      if (rect.bottom <= 0 || rect.top >= innerHeight || !rect.height) continue;
+      if (!rect.height) continue;
       const gap = Math.max(rect.top - line, line - rect.bottom, 0);
       if (gap < distance || (gap === distance && best?.element.contains(stage.element))) {
         best = stage;
@@ -127,35 +207,35 @@
     }
     return best;
   }
-
-  let mount = null;
   function paint() {
     frame = 0;
     const next = chooseStage();
-    if (current !== next) {
-      if (mount) mount.classList.remove('portfolio-ambient-host', 'portfolio-ambient-relative');
-      if (source && source !== url(next?.scene.src)) stopPlayback(true);
+    if (next && current !== next) {
+      const changed = next.key !== current?.key;
+      mount?.classList.remove('portfolio-ambient-host', 'portfolio-ambient-relative');
       current = next;
-      if (current) {
-        // The hero has a dedicated photographic plane behind the portrait.
-        mount = current.key === 'hero' ? current.element.querySelector('.hero-art') : null;
-        mount ||= current.element;
-        if (getComputedStyle(mount).position === 'static') mount.classList.add('portfolio-ambient-relative');
-        mount.classList.add('portfolio-ambient-host');
-        layer.toggleAttribute('data-art', mount.matches('.hero-art'));
+      mount = current.key === 'hero' ? current.element.querySelector('.hero-art') : null;
+      mount ||= current.element;
+      if (getComputedStyle(mount).position === 'static') mount.classList.add('portfolio-ambient-relative');
+      mount.classList.add('portfolio-ambient-host');
+      layer.toggleAttribute('data-art', mount.matches('.hero-art'));
+      mount.append(layer);
+      if (changed) {
+        stopPlayback(true);
+        blocked = false;
+        manualScene = '';
+        const {poster, title, color} = current.scene;
         layer.dataset.scene = current.key;
-        layer.style.setProperty('--ambient-color', current.scene.color || '#8bb9ca');
-        layer.style.setProperty('--ambient-poster', current.scene.poster ?
-          'url(' + JSON.stringify(url(current.scene.poster)) + ')' : 'none');
-        const ordinal = Math.max(0, Object.keys(isHome ? config.home : config.pages).indexOf(current.key));
+        layer.removeAttribute('data-projected');
+        layer.style.setProperty('--ambient-color', color);
+        layer.style.setProperty('--ambient-poster', 'url(' + JSON.stringify(url(poster)) + ')');
+        const ordinal = Object.keys(isHome ? config.home : config.pages).indexOf(current.key);
         layer.style.setProperty('--ambient-angle', (75 + ordinal * 17) + 'deg');
-        mount.append(layer);
-        attempted = false;
-      } else {
-        mount = null;
-        layer.remove();
+        video.poster = url(poster);
+        viewer.setScene(current.key, title, color, url(poster));
+        lastDraw = -Infinity;
       }
-      syncPlayback();
+      setSurface();
     }
     if (mount) {
       const rect = mount.getBoundingClientRect();
@@ -172,25 +252,24 @@
     foreground = Array.from(document.querySelectorAll('video, audio')).some(media => !media.paused && !media.ended);
     syncPlayback();
   }
-
-  control.addEventListener('click', () => {
-    paused = !paused;
-    try { localStorage.setItem(storageKey, String(paused)); } catch { /* This page retains the setting. */ }
-    syncPlayback();
-  });
   window.addEventListener('storage', event => {
-    if (event.key === storageKey || event.key === null) { paused = readPause(); syncPlayback(); }
+    if (event.key === storageKey || event.key === null) {
+      paused = readPause();
+      manualScene = '';
+      syncPlayback();
+    }
   });
   for (const event of ['play', 'pause', 'ended', 'emptied']) {
     document.addEventListener(event, updateForeground, true);
   }
   document.addEventListener('visibilitychange', () => { syncPlayback(); schedule(); });
-  window.addEventListener('pagehide', () => stopPlayback(false));
+  window.addEventListener('pagehide', () => stopPlayback());
   window.addEventListener('pageshow', () => { syncPlayback(); schedule(); });
   window.addEventListener('resize', schedule);
   window.addEventListener('scroll', schedule, {passive: true});
-  preference.addEventListener('change', syncPlayback);
-  connection?.addEventListener('change', syncPlayback);
+  function updatePreference() { manualScene = ''; syncPlayback(); }
+  preference.addEventListener('change', updatePreference);
+  connection?.addEventListener('change', updatePreference);
   const motionObserver = new MutationObserver(syncPlayback);
   motionObserver.observe(root, {attributes: true, attributeFilter: ['class', 'data-motion']});
   motionObserver.observe(document.body, {attributes: true, attributeFilter: ['data-motion']});

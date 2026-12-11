@@ -221,11 +221,13 @@ with run_suite('portfolio') as (browser, test):
             expect(page.locator('.v8-cover-actions a[href="#film"]')).to_be_visible()
             palettes.add(page.locator('body').evaluate('b=>getComputedStyle(b).getPropertyValue("--tone").trim()'))
             kicker = page.locator('.case-splash .v8-hinge')
-            page.evaluate('scrollTo(0,0)')
+            splash = page.locator('.case-splash')
+            top = splash.evaluate('e => e.getBoundingClientRect().top + scrollY')
+            page.evaluate("y => scrollTo({top:y, behavior:'instant'})", top)
             page.wait_for_timeout(100)
             initial = title.evaluate('t=>getComputedStyle(t).transform')
             rotation = kicker.evaluate('e=>getComputedStyle(e).rotate')
-            page.evaluate('scrollTo(0,180)')
+            page.evaluate("y => scrollTo({top:y, behavior:'instant'})", top + 180)
             page.wait_for_function('initial=>getComputedStyle(document.querySelector(".case-splash .ed-title")).transform!==initial',
                                    arg=initial)
             test.check(kicker.evaluate('e=>getComputedStyle(e).rotate') != rotation,
