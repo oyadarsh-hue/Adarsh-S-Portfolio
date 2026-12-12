@@ -193,7 +193,11 @@ function setTheme(theme,save=false){
 }
 const media=matchMedia('(prefers-color-scheme: dark)');
 setTheme(document.documentElement.dataset.theme || (media.matches?'dark':'light'));
-$('theme').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true));
+$('theme').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  if (window.transitionTheme) window.transitionTheme(() => setTheme(next, true));
+  else setTheme(next, true);
+});
 media.addEventListener?.('change',e=>{try{if(!localStorage.getItem('adarsh-theme-v2'))setTheme(e.matches?'dark':'light');}catch{}});
 $('from').addEventListener('input',sourceChanged);
 $('to').addEventListener('input',changeTarget);

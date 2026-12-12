@@ -27,7 +27,8 @@
   theme?.addEventListener("click", () => {
     chosenTheme = root.dataset.theme === "dark" ? "light" : "dark";
     save(themeKey, chosenTheme);
-    showTheme();
+    if (window.transitionTheme) window.transitionTheme(showTheme);
+    else showTheme();
   });
   dark.addEventListener("change", showTheme);
   addEventListener("storage", event => {

@@ -2,9 +2,9 @@
 
 ## Current visual design
 
-The opening pairs a studio-style AI adaptation of Adarsh’s headshot with original animations of his five projects. The original JPEG remains in About and the recruiter overview. The new photo shortcuts lead to Projects, Internships, Education and Skills. The gallery below still rotates the five credited development photos.
+The opening pairs a studio-style AI adaptation of Adarsh’s headshot with original animations of his five projects. The original JPEG remains in About and the recruiter overview. Four shortcuts pair photographs with original 3D renders of a laptop, briefcase, mortarboard and tools. The headline follows the current project. Screen readers and visitors who prefer reduced motion get the stable title “Software Engineer”. The gallery below still rotates the five credited development photos.
 
-The header switch selects a bright daylight theme or a deep navy night theme. Both follow the system setting until a visitor chooses a theme. The site remembers that choice across pages in local storage. The AS logo in `assets/field/mark.svg` scales to any resolution.
+The header switch shows daylight and moonlight over the same mountain ridge. A soft sweep starts at the switch when you change themes. Browsers without the View Transition API use a quick fade. Reduced motion and forced colors skip the sweep. Both follow the system setting until a visitor chooses a theme. The site remembers that choice across pages in local storage. The AS logo in `assets/field/mark.svg` scales to any resolution.
 
 The introduction and project sections play **35 original videos** from `assets/workflows/`. Each project opens with four new 3D studio scenes (files 4–7), followed by three animated diagrams (files 1–3). The scenes show simulated interfaces with sample data, including fictional faces for AssentTag. They combine 4K screen graphics with 1920 × 1080 rendered workspaces. Light mode concentrates the tint behind the text so the surroundings retain their color.
 
@@ -34,6 +34,8 @@ Audio Studio and the film panels share language and recording selection. The pan
 A personal portfolio for Adarsh S. Static HTML, CSS and JavaScript, compatible with GitHub Pages at **https://oyadarsh-hue.github.io/Adarsh-S-Portfolio/**.
 
 ### Photography and footage credits
+
+The theme switch uses an AI-generated pair of mountain panoramas and [Moon Phase and Libration, 2024](https://svs.gsfc.nasa.gov/5187/) by NASA’s Scientific Visualization Studio. The local Moon image is [frame 591](https://svs.gsfc.nasa.gov/vis/a000000/a005100/a005187/frames/730x730_1x1_30p/moon.0591.jpg). The photographs under the four Blender miniatures come from the credited footage below.
 
 The new video files and stills in `assets/ambient/` are used under the [Pexels License](https://www.pexels.com/license/). The MIT license for the site code does not apply to the stock footage. The original publications and authors for all 50 clips are in [the playlist](assets/field/portfolio-clips.js). The following clips also supply still frames.
 
@@ -148,6 +150,7 @@ To run browser checks locally after installing Python and Playwright:
 python -m pip install playwright==1.58.0
 python -m playwright install chromium
 python scripts/browser-smoke.py
+python scripts/browser-vivid.py
 python scripts/browser-tools.py
 ```
 

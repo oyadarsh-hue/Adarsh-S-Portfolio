@@ -1,0 +1,89 @@
+/* Photographic daylight, moonlight and the original semantic switch. */
+.day-night-scene {display:none}
+@media screen and (forced-colors:none) {
+  :root[data-theme] body button.day-night:is(#themeToggle,#themeButton,#theme) {
+    --track:90px;
+    position:relative;display:block;flex:none;
+    width:var(--track);height:calc(var(--track) / 2.13);
+    min-height:0;min-width:0;padding:0;overflow:visible;
+    border:none!important;border-radius:100px;
+    background:linear-gradient(165deg,#fefeff,#a0afca 36%,#f7faff 80%,#c0c8dd)!important;
+    box-shadow:0 0 0 1px #16265424,0 2px 6px #15254726;
+    cursor:pointer;
+  }
+  :root[data-theme=dark] body button.day-night:is(#themeToggle,#themeButton,#theme) {
+    background:linear-gradient(170deg,#848ca9,#363951 25%,#222539 65%,#9598b1)!important;
+    box-shadow:0 0 0 1px #000c,0 2px 6px #07091b59;
+  }
+  button.day-night:is(#themeToggle,#themeButton,#theme)::before,
+  button.day-night > :not(.day-night-scene) {display:none!important}
+  button.day-night::after {content:"";position:absolute;inset:calc(50% - 22px) 0}
+  button.day-night:focus-visible {outline:3px solid var(--film-warm,var(--ink-accent,#7643ea));outline-offset:4px}
+  button.day-night .day-night-scene {
+    position:absolute;display:block;inset:2px;border-radius:inherit;
+    overflow:hidden;pointer-events:none;
+    background:#4ea6ef url(objects/alpine.webp) 50% 0 / 100% 200% no-repeat;
+  }
+  .day-night-scene::after,.night-range {
+    position:absolute;inset:0;border-radius:inherit;
+  }
+  .night-range {background:#10193d url(objects/alpine.webp) 50% 100% / 100% 200% no-repeat;opacity:0}
+  .day-night-scene::after {
+    content:"";box-shadow:inset 0 2px 4px #02062188,inset 0 0 0 1px #060b2c2e,inset 0 -1px 1px #ffffff8c;
+    background:linear-gradient(170deg,#fff2,transparent 43%);
+  }
+  .celestial-body {
+    position:absolute;top:10%;height:80%;aspect-ratio:1;left:5%;border-radius:50%;
+    background:radial-gradient(#fff 18%,#fffde6 46%,#ffedab 64%,#fff4d2 73%);
+    box-shadow:0 0 3px 1px #fffde8,0 0 8px 4px #ffcb6a,0 0 16px 7px #ffac3fa6;
+  }
+  .celestial-body::after {
+    content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;
+    background:#ddd url(objects/moon.jpg) center/119% no-repeat;
+    box-shadow:inset -2px 0 3px #1422514a,inset 2px 1px 2px #ffffff94;
+  }
+  [data-theme=dark] .night-range, [data-theme=dark] .celestial-body::after {opacity:1}
+  [data-theme=dark] .celestial-body {
+    left:95%;transform:translateX(-100%);
+    box-shadow:0 0 2px 1px #fcfeff97,0 0 10px 2px #b2cdff99,0 0 18px 6px #8baff459;
+  }
+  @media(max-width:900px) {
+    :root[data-theme] body button.day-night:is(#themeToggle,#themeButton,#theme) {--track:72px}
+  }
+  @media(max-width:360px) {
+    :root[data-theme] body button.day-night:is(#themeToggle,#themeButton,#theme) {--track:61px}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .celestial-body,.night-range,.celestial-body::after {
+      transition:left .59s cubic-bezier(.35,0,.16,1),transform .59s cubic-bezier(.35,0,.16,1),opacity .46s,box-shadow .45s;
+    }
+    .night-range {transform:scale(1.19)}
+    [data-theme=dark] .night-range {transform:scale(1)}
+    .changing-theme::view-transition-old(root),.changing-theme::view-transition-new(root) {
+      animation:none;mix-blend-mode:normal;
+    }
+    .changing-theme::view-transition-new(root) {
+      animation:sky-sweep .71s cubic-bezier(.25,.6,.19,1) both;
+    }
+  }
+}
+@keyframes sky-sweep {
+  from {clip-path:circle(0 at var(--sky-x) var(--sky-y));opacity:.7}
+  to {clip-path:circle(var(--sky-radius) at var(--sky-x) var(--sky-y));opacity:1}
+}
+/* A feathered edge keeps the moving boundary soft on high-contrast footage. */
+@property --sky-light {
+  syntax:"<length>";
+  inherits:false;
+  initial-value:0px;
+}
+@media screen and (forced-colors:none) and (prefers-reduced-motion:no-preference) {
+  .changing-theme.soft-light::view-transition-new(root) {
+    mask-image:radial-gradient(circle at var(--sky-x) var(--sky-y),black var(--sky-light),transparent calc(var(--sky-light) + min(13vmin,125px)));
+    animation-name:sky-light;
+  }
+}
+@keyframes sky-light {
+  from {--sky-light:-130px}
+  to {--sky-light:var(--sky-radius)}
+}

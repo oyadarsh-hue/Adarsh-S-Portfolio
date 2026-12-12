@@ -1,0 +1,259 @@
+/* Interior page colors. Keep printed case studies and briefs ink-friendly. */
+@media screen and (forced-colors: none) {
+  body.edition-v12 {
+    --violet: #6740ed;
+    --lagoon: #27e8b1;
+    --rose: #d01e71;
+    --sunset: #ff8871;
+    --sky: #2360e5;
+    --page-iris: #9537d8;
+    --violet-fill: linear-gradient(115deg, #4936dc 3%, #8722ce 98%);
+    --lagoon-fill: linear-gradient(115deg, #35ecb0, #42d4ff);
+    --rose-fill: linear-gradient(115deg, #c9155f, #ae228e);
+    --sunset-fill: linear-gradient(115deg, #ff7198, #ffb83c);
+    --sky-fill: linear-gradient(115deg, #135ed5, #4631dc);
+    --page-iris-fill: linear-gradient(115deg, #9231c9, #c51070);
+    --mount-start: #22b8ff;
+    --mount-end: #a261ff;
+    --title-start: #122476;
+    --title-end: #6923b1;
+    --title-glint: #097d92;
+    --glass-edge: #ffffffde;
+    --glass-shadow: #2220572c;
+    --glass-tint: 9%;
+  }
+  .edition-v12:is([data-interior-edition="assenttag"], [data-interior-edition="workbench"]) {
+    --mount-start: #9754ff;
+    --mount-end: #ff5773;
+    --title-start: #30146b;
+    --title-end: #b51864;
+    --title-glint: #9c18c7;
+  }
+  .edition-v12[data-interior-edition="epigraphix-ai"] {
+    --mount-start: #ffc143;
+    --mount-end: #ff5737;
+    --title-start: #58193d;
+    --title-end: #aa3600;
+    --title-glint: #b21569;
+  }
+  .edition-v12:is([data-interior-edition="quietnote"], .studio-page) {
+    --mount-start: #05efc6;
+    --mount-end: #298aff;
+    --title-start: #142173;
+    --title-end: #00665a;
+    --title-glint: #1468c6;
+  }
+  .edition-v12[data-interior-edition="deciphera"] {
+    --mount-start: #ff9356;
+    --mount-end: #e544cf;
+    --title-start: #361952;
+    --title-end: #9f147e;
+    --title-glint: #b52545;
+  }
+  :root[data-theme="dark"] body.edition-v12 {
+    --title-start: #fff;
+    --title-end: color-mix(in srgb, var(--mount-end) 60%, #fff);
+    --title-glint: color-mix(in srgb, var(--mount-start) 56%, #fff);
+    --glass-edge: #ffffff25;
+    --glass-shadow: #030317a6;
+    --glass-tint: 16%;
+  }
+
+  /* Keep the project video visible in the frame and around the copy. */
+  body.edition-v12 :is(.folio-head, .studio-top) {
+    background: linear-gradient(110deg, #6b5dff0a, transparent 45%, #06d1ef0d), var(--nav-glass);
+    border-image: linear-gradient(90deg, var(--mount-start), #8b5bff, var(--mount-end)) 1;
+    box-shadow: 0 6px 28px -14px var(--glass-shadow);
+  }
+  body.edition-v12 .folio-head nav a:hover {
+    background: color-mix(in srgb, var(--action) 13%, var(--bg));
+    color: var(--text);
+  }
+  body.edition-v12.portfolio-backdrop-on :is(.ed-kicker, .tool-hero .tool-eyebrow, .summary-kicker) {
+    color: var(--title-start);
+    text-shadow: 0 1px 5px var(--bg);
+  }
+  body.edition-v12 .case-splash .case-series {
+    background: var(--title-end);
+    box-shadow: inset 0 1px #ffffff5e, 0 3px 11px -4px var(--mount-end);
+  }
+  @supports (background-clip: text) {
+    body.edition-v12 :is(
+      .cover-copy h1 .im-word, .summary-intro h1 .im-word,
+      .tool-hero h1 > span:not(.im-word) .im-word,
+      .studio-intro h1 em, .lost-cover h1 em .im-word
+    ) {
+      /* Apply directly to the words so the existing title motion remains visible. */
+      background-image: linear-gradient(116deg, var(--title-start) 8%, var(--title-end) 53%,
+        var(--title-glint) 75%, var(--title-end) 96%);
+      background-size: 164% 100%;
+      background-clip: text;
+      color: transparent;
+      /* Include descenders in the painted area without moving nearby lines. */
+      padding-block: .13em;
+      margin-block: -.13em;
+    }
+  }
+  body.edition-v12 :is(.case-splash .case-plate, .summary-hero .summary-photo-frame,
+                         .tool-hero .tool-intro-note, .studio-monitor) {
+    background:
+      radial-gradient(ellipse at 8% 5%, color-mix(in srgb, var(--mount-start) 15%, transparent), transparent 60%) padding-box,
+      var(--mount-face) padding-box,
+      linear-gradient(130deg, var(--mount-start), #ffffffbb 24%, #9463ff 55%, var(--mount-end) 90%) border-box;
+    box-shadow: inset 0 1px 2px var(--glass-edge), inset 0 -2px 4px #4327681c,
+      0 28px 58px -21px var(--glass-shadow),
+      8px 13px 35px -24px var(--mount-end), -8px -6px 32px -24px var(--mount-start);
+  }
+  body.edition-v12 :is(.plate-aperture, .tool-hero-photo, .summary-photo-frame .summary-portrait) {
+    box-shadow: 0 3px 9px #14104d1a;
+    border-color: color-mix(in srgb, var(--mount-start) 32%, var(--border));
+  }
+  body.edition-v12.portfolio-backdrop-on .case-contact-sheet {
+    background:
+      linear-gradient(125deg, color-mix(in srgb, var(--mount-end) 10%, transparent), transparent 34%),
+      color-mix(in srgb, var(--elevated) 94%, transparent);
+    border-color: color-mix(in srgb, var(--mount-start) 30%, var(--border));
+    box-shadow: inset 0 1px var(--glass-edge), 0 13px 34px -17px var(--glass-shadow);
+  }
+  .edition-v12 .sheet-stages img { border-color: var(--mount-start); }
+  .edition-v12 .sheet-stages li + li img { border-color: var(--mount-end); }
+  body.edition-v12 .case-contact-sheet .sheet-stages strong { color: var(--title-start); }
+  body.edition-v12 .case-contact-sheet .sheet-stages li + li strong { color: var(--title-end); }
+
+  /* Color is linked to the action. In button groups without a primary
+     action use the sibling order, as on the main portfolio page. */
+  .edition-v12 :is(button, a, .role-card, .race-stats > div, .summary-facts > div, .motion-stack li) {
+    --chip: var(--violet);
+    --paint: var(--violet-fill);
+    --label: white;
+  }
+  .edition-v12 :is(button, a, .role-card, .race-stats > div, .summary-facts > div, .motion-stack li):nth-child(6n+2),
+  .edition-v12 :is(a[download], #sourceWav, #saveText, #downloadBrief, #runRace, #setBaseline) {
+    --chip: var(--lagoon);
+    --paint: var(--lagoon-fill);
+    --label: #061d35;
+  }
+  .edition-v12 :is(button, a, .role-card, .race-stats > div, .summary-facts > div, .motion-stack li):nth-child(6n+3),
+  .edition-v12 :is(a[href^="mailto:"], #cancel, #speak, #clearSelection) {
+    --chip: var(--rose);
+    --paint: var(--rose-fill);
+    --label: white;
+  }
+  .edition-v12 :is(button, a, .summary-facts > div, .motion-stack li):nth-child(6n+4),
+  .edition-v12 :is(#render, #resetHash, #resetRace, #printBrief, #tamperSample, [data-print-summary]) {
+    --chip: var(--sunset);
+    --paint: var(--sunset-fill);
+    --label: #321128;
+  }
+  .edition-v12 :is(button, a, .motion-stack li):nth-child(6n+5),
+  .edition-v12 :is(#transcribe, #copyBrief, #stepRace, #shareSelection, a[href*="linkedin.com"]) {
+    --chip: var(--sky);
+    --paint: var(--sky-fill);
+    --label: white;
+  }
+  .edition-v12 :is(button, a, .motion-stack li):nth-child(6n),
+  .edition-v12 :is(#translate, #suggestProjects) {
+    --chip: var(--page-iris);
+    --paint: var(--page-iris-fill);
+    --label: white;
+  }
+  body.edition-v12 :is(
+    .v8-cover-actions > a, .case-brief .actions .button,
+    .summary-actions > *, .tool-actions > *, .desk-start, .stage-nav a, .studio-top nav a,
+    .studio-page .actions button, .download, .return-home, .lost-paths a,
+    .pf-evidence-link, .screen-actions > a, .proof-links > a, .evidence-links > a,
+    .plate-views button[aria-pressed="true"],
+    :is(.case-jump, .tool-jump, .reader-jump) a[aria-current]
+  ) {
+    /* Shared portfolio styles set important background and border colors. */
+    background: linear-gradient(178deg, #fff1, transparent 45%, #14165e0c), var(--paint) !important;
+    border-color: transparent !important;
+    color: var(--label) !important;
+    border-radius: 13px;
+    box-shadow: inset 0 1px 1px #ffffff85, inset 0 -2px 1px #14153e22,
+      0 7px 18px -9px color-mix(in srgb, var(--chip) 85%, #24235e);
+    text-shadow: none;
+    font-weight: 660;
+  }
+  body.edition-v12 :is(.plate-views button, .proof-links > a, .evidence-links > a, .pf-evidence-link) {
+    border-radius: 9px;
+  }
+  body.edition-v12 .stage-nav a {
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+  body.edition-v12 .stage-nav a:last-child {
+    --chip: var(--sunset);
+    --paint: var(--sunset-fill);
+    --label: #321128;
+  }
+  body.edition-v12 .lost-paths a { padding-inline: 15px; }
+  body.edition-v12 .lost-paths a span { color: inherit; }
+  @media (max-width: 410px) {
+    body.edition-v12 .case-v3 .v8-cover-actions { gap: 8px; }
+    body.edition-v12 .case-v3 .v8-cover-actions :is(a, .button.primary) {
+      padding-inline: clamp(8px, 2.5vw, 11px);
+      gap: 5px;
+      font-size: clamp(.74rem, 3.6vw, .85rem);
+    }
+    body.edition-v12 .stage-nav a { padding-inline: 6px; }
+  }
+  body.edition-v12 :is(.case-jump, .reader-jump, .tool-jump) {
+    background: var(--nav-glass);
+    backdrop-filter: blur(18px);
+    border-color: var(--border);
+  }
+  body.edition-v12 :is(.case-jump, .tool-jump, .reader-jump) a:not([aria-current]):hover {
+    background: color-mix(in srgb, var(--chip) 18%, var(--bg));
+    color: var(--text);
+  }
+  body.edition-v12 .motion-stack ul { gap: 5px; }
+  body.edition-v12 .motion-stack a { padding-block: 3px; }
+  body.edition-v12 .motion-stack li {
+    background: color-mix(in srgb, var(--chip) 15%, var(--elevated));
+    border: 1px solid color-mix(in srgb, var(--chip) 40%, var(--border));
+    color: var(--text);
+    padding: 2px 7px;
+    border-radius: 8px;
+    font-size: clamp(.67rem, 1vw, .76rem);
+    font-weight: 570;
+  }
+  body.edition-v12 .motion-stack li:not(:last-child)::after { content: none; }
+  body.edition-v12 .pf-case-frame .pf-case-intro {
+    /* Diagram labels stay on the original contrasting illustration stock. */
+    --pf-text: var(--text);
+    --pf-accent: var(--title-end);
+  }
+  body.edition-v12 :is(.role-card, .race-stats > div, .summary-facts > div) {
+    border-color: color-mix(in srgb, var(--chip) 45%, var(--border)) !important;
+    background: linear-gradient(144deg, color-mix(in srgb, var(--chip) var(--glass-tint), var(--elevated)), var(--elevated));
+  }
+  body.edition-v12 :is(.role-card h3, .race-stats dd, .summary-facts dt) {
+    color: color-mix(in srgb, var(--chip) 35%, var(--text));
+  }
+  body.edition-v12 :is(.case-v3 .proof-chapter, .case-v3 .outcome-chapter, .summary-facts) {
+    border-color: color-mix(in srgb, var(--mount-end) 65%, var(--border));
+  }
+  body.edition-v12 :is(.im-stage:not(.im-hero) > .im-title, .film-copy > .im-title)::after {
+    background: linear-gradient(90deg, var(--mount-start), var(--mount-end));
+    border-radius: 4px;
+    height: 3px;
+  }
+  body.edition-v12 .film-copy > :is(.chapter-label, h3) {
+    color: color-mix(in srgb, var(--mount-start) 60%, white);
+  }
+  body.edition-v12 .step-head .step {
+    background: linear-gradient(120deg, var(--station), color-mix(in srgb, var(--station), white 40%));
+    box-shadow: inset 0 1px #fff9, 0 4px 12px -5px var(--station);
+  }
+  body.edition-v12 :is(input, select, textarea) { accent-color: var(--violet); }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .edition-v12 :is(h1 .im-word, .studio-intro h1 em) {
+    animation: interior-ink 1.75s ease-out both;
+  }
+  @keyframes interior-ink {
+    from { background-position: 100% 50%; }
+    to { background-position: 0% 50%; }
+  }
+}
