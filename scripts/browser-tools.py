@@ -91,10 +91,18 @@ try:
         page.set_viewport_size({'width':1440,'height':1000})
         page.screenshot(path=str(OUT/'workbench-desktop.png'), full_page=True, animations='disabled')
         page.set_viewport_size({'width':390,'height':844})
-        page.locator('#themeButton').click()
-        check(page.locator('html').get_attribute('data-theme') == 'dark', 'Workbench theme toggles')
-        page.screenshot(path=str(OUT/'workbench-dark-mobile.png'), full_page=True, animations='disabled')
-        page.locator('#themeButton').click()
+        # The view transition updates the theme after it captures the old view.
+        # Wait for the new state and the end of its sweep before capturing it.
+        switch = page.locator('#themeButton')
+        for mode, checked in [('dark', 'true'), ('light', 'false')]:
+            switch.click()
+            expect(page.locator('html')).to_have_attribute('data-theme', mode)
+            expect(switch).to_have_attribute('aria-checked', checked)
+            page.wait_for_function("!document.documentElement.classList.contains('changing-theme')")
+            check(page.evaluate("localStorage.getItem('adarsh-theme-v2')") == mode,
+                  f'Workbench switches to {mode} and saves the theme')
+            if mode == 'dark':
+                page.screenshot(path=str(OUT/'workbench-dark-mobile.png'), full_page=True, animations='disabled')
         page.emulate_media(media='print')
         check(not page.locator('#match').is_visible() and not page.locator('#compare').is_visible(), 'Print contains only project brief')
         check(page.locator('#briefText').is_visible(), 'Brief visible in print')
