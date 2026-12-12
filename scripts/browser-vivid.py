@@ -42,6 +42,42 @@ def check_switch_layout(page, button, label, width, min_width):
     }""", min_width), f'{label} switch fits and is at least {min_width}px wide at {width}px')
 
 
+def check_typing(page, test):
+    sentence = ("I build full-stack applications and computer vision tools for "
+                "photo privacy and Malayalam handwriting recognition.")
+    intro = page.locator('.intro-line')
+    page.evaluate('document.fonts.ready')
+    expect(intro).to_have_text(sentence)
+    # Verify actual progress while the original copy stays accessible.
+    page.wait_for_function("CSS.highlights.has('intro-pending')")
+    start = intro.evaluate("""p => ({
+        suffix: CSS.highlights.get('intro-pending').values().next().value.toString(),
+        height: p.offsetHeight, buttons: p.nextElementSibling.offsetTop
+    })""")
+    page.wait_for_function("""before => {
+        const hidden = CSS.highlights.get('intro-pending')?.values().next().value;
+        return hidden && hidden.toString().length < before - 3;
+    }""", arg=len(start['suffix']))
+    test.check(intro.evaluate("""p => getComputedStyle(p, '::after').content !== 'none' &&
+        new Set([...p.children].map(chunk => getComputedStyle(chunk).color)).size === 4
+    """), 'The typing cursor appears with four distinct text accents')
+    page.wait_for_function("!CSS.highlights.has('intro-pending')", timeout=8500)
+    expect(intro).to_have_text(sentence)
+    test.check(intro.evaluate("""(p, start) => p.offsetHeight === start.height &&
+        p.nextElementSibling.offsetTop === start.buttons""",start),
+        'Typing leaves line wrapping and action positions stable')
+    page.locator('#project-gallery').evaluate("el => el.scrollIntoView({behavior:'instant'})")
+    page.wait_for_function("""document.getAnimations().some(a => a.id === 'copy-in'
+        && a.effect.target.closest('#project-gallery'))""")
+    page.evaluate("scrollTo({top:0,behavior:'instant'})")
+    page.wait_for_function("CSS.highlights.has('intro-pending')")
+    page.emulate_media(reduced_motion='reduce')
+    page.wait_for_function("!CSS.highlights.has('intro-pending')")
+    expect(intro).to_have_text(sentence)
+    test.check(intro.evaluate("p => !p.classList.contains('typing')"),
+               'Returning replays the introduction and reduced motion reveals it immediately')
+
+
 with run_suite('vivid') as (browser, test):
     with browser.new_context(viewport={'width':1366,'height':850},color_scheme='light') as ctx:
         page = test.page(ctx)
@@ -98,3 +134,9 @@ with run_suite('vivid') as (browser, test):
         change(page,page.locator('#themeToggle'),'dark',motion=False)
         page.reload()
         expect(page.locator('html')).to_have_attribute('data-theme','dark')
+
+    for width, scheme in [(390,'light'), (1440,'dark')]:
+        with browser.new_context(viewport={'width':width,'height':900}, color_scheme=scheme) as ctx:
+            page=test.page(ctx)
+            test.visit(page)
+            check_typing(page,test)

@@ -17,6 +17,8 @@
     --vivid-ink: white;
     --tone: var(--iris);
     --tone-end: var(--iris-end);
+    --chapter-ink: var(--film-warm);
+    --chapter-end: var(--film-pink);
   }
   [data-theme="dark"] #main { --edge-glow: #ffffff28; }
 
@@ -30,6 +32,8 @@
   ) {
     --tone: var(--surf);
     --tone-end: var(--surf-end);
+    --chapter-ink: var(--film-cool);
+    --chapter-end: var(--film-blue);
     --vivid-ink: var(--night-ink);
   }
   #main :is(
@@ -41,6 +45,8 @@
   ) {
     --tone: var(--sunset);
     --tone-end: var(--sunset-end);
+    --chapter-ink: var(--film-orange);
+    --chapter-end: var(--film-pink);
     --vivid-ink: var(--night-ink);
   }
   #main :is(
@@ -52,6 +58,8 @@
   ) {
     --tone: var(--orchid);
     --tone-end: var(--orchid-end);
+    --chapter-ink: var(--film-pink);
+    --chapter-end: var(--film-warm);
     --vivid-ink: white;
   }
   #main :is(
@@ -62,6 +70,8 @@
   ) {
     --tone: var(--azure);
     --tone-end: var(--azure-end);
+    --chapter-ink: var(--film-blue);
+    --chapter-end: var(--film-warm);
     --vivid-ink: white;
   }
   #main :is(
@@ -71,6 +81,8 @@
   ) {
     --tone: var(--iris);
     --tone-end: var(--iris-end);
+    --chapter-ink: var(--film-warm);
+    --chapter-end: var(--film-pink);
     --vivid-ink: white;
   }
 
@@ -274,19 +286,65 @@
   #main .field-index li:nth-child(3)::before { background: linear-gradient(90deg,var(--surf),var(--surf-end)); }
   #main .field-index li:nth-child(4)::before { background: linear-gradient(90deg,var(--azure),var(--iris)); }
 
-  /* Lettering stays independent of the background film. */
+  /* Use the matching ink from the light or dark palette on the copy.
+     The much brighter button fills stay behind the lettering. */
+  .folio-home #main :is(#projects, #photo-story, #new-films, #showreel, #experience,
+    #skills, #education, #publication, #certifications, #about, #contact, #development-in-focus)
+    :is(.section-label, .lo-kicker, .desk-kicker, .experience-kicker, .experience-role,
+        .pf-title .pf-label, .pf-brief h4, .lo-cert p, .skill-example-copy strong, .lo-tool-group h3),
+  .folio-home #main #project-gallery .folio-plate-label small,
+  .folio-home #main .lo-explore > a small {
+    color: color-mix(in srgb, var(--chapter-ink) 78%, var(--film-copy));
+  }
+  #main .field-index li:first-child { color: var(--film-warm); }
+  #main .field-index li:nth-child(2) { color: var(--film-orange); }
+  #main .field-index li:nth-child(3) { color: var(--film-cool); }
+  #main .field-index li:nth-child(4) { color: var(--film-blue); }
+  #main #publication .lo-research-method li h4 { color: var(--rim); }
+  .folio-home #main :is(#projects .pf-stack, #skills .lo-tool-group) li {
+    color: color-mix(in srgb, var(--chapter-ink) 56%, var(--film-copy));
+    background: color-mix(in srgb, var(--tone) 10%, var(--film-stock));
+    border-color: color-mix(in srgb, var(--chapter-ink) 29%, var(--film-stock));
+  }
+
+  /* The course dates sit on darkened photographs in both themes. */
+  #main #education .lo-degree-identity .lo-meta {
+    color: color-mix(in srgb, var(--edu-record) 51%, white);
+    text-shadow: 0 1px 4px #040619;
+  }
+  #main #education .lo-school-link { text-decoration-color: var(--edu-record); }
+
+  /* Paint the moving word itself so it keeps its color through a transform. */
   @supports (background-clip: text) {
     .folio-home #main :is(#project-gallery, #photo-story, #new-films, #projects, #showreel)
-      :is(.plate-head, .story-heading, .premiere-heading, .section-head,
-      .cinema-projection-copy, .archive-head) :is(h2,h3) em,
+      :is(h2, .archive-head h3) :is(em:not(:has(.word-unit)), em .word-unit),
     .folio-home #main :is(#skills, #about) .lo-title .lo-line-mask + .lo-line-mask .lo-line-text,
-    .folio-home #main #contact .lo-title i {
-      background: linear-gradient(109deg, var(--film-blue), var(--film-warm) 47%, var(--film-pink));
+    .folio-home #main #contact .lo-title em,
+    .folio-home #main :is(#education, #publication, #certifications) .lo-title .lo-line-text,
+    .folio-home #main #experience .experience-intro h2 {
+      background: linear-gradient(109deg, var(--chapter-ink) 14%, var(--chapter-end) 90%);
       background-clip: text;
       color: transparent;
       text-shadow: none;
-      padding-inline-end: .04em;
-      margin-inline-end: -.04em;
+      padding-inline-end: .065em;
+      margin-inline-end: -.065em;
+    }
+    /* Account for descenders on tightly set headings without moving the next line. */
+    .folio-home #main :is(#education, #publication, #certifications, #about, #skills) .lo-title .lo-line-text,
+    .folio-home #main #experience :is(.experience-intro h2, .experience-copy h3),
+    .folio-home #main #contact .lo-title em {
+      padding-block: .13em;
+      margin-block: -.13em;
+    }
+    .folio-home #main :is(#projects .pf-title h3 a, #project-gallery .folio-plate-label b,
+      #experience .experience-copy h3, #development-in-focus .desk-title-slot h2,
+      #skills .skill-practice > h3, #publication .lo-research-method > h3) {
+      background: linear-gradient(106deg, var(--film-copy) 3%, var(--chapter-ink) 64%, var(--chapter-end));
+      background-clip: text;
+      color: transparent;
+      outline-color: var(--chapter-ink);
+      text-decoration-color: var(--chapter-ink);
+      text-shadow: none;
     }
   }
 

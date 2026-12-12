@@ -18,7 +18,7 @@
     --mount-end: #a261ff;
     --title-start: #122476;
     --title-end: #6923b1;
-    --title-glint: #097d92;
+    --title-glint: #006680;
     --glass-edge: #ffffffde;
     --glass-shadow: #2220572c;
     --glass-tint: 9%;
@@ -42,7 +42,7 @@
     --mount-end: #298aff;
     --title-start: #142173;
     --title-end: #00665a;
-    --title-glint: #1468c6;
+    --title-glint: #134ecd;
   }
   .edition-v12[data-interior-edition="deciphera"] {
     --mount-start: #ff9356;
@@ -53,8 +53,8 @@
   }
   :root[data-theme="dark"] body.edition-v12 {
     --title-start: #fff;
-    --title-end: color-mix(in srgb, var(--mount-end) 60%, #fff);
-    --title-glint: color-mix(in srgb, var(--mount-start) 56%, #fff);
+    --title-end: color-mix(in srgb, var(--mount-end) 68%, #fff);
+    --title-glint: color-mix(in srgb, var(--mount-start) 64%, #fff);
     --glass-edge: #ffffff25;
     --glass-shadow: #030317a6;
     --glass-tint: 16%;
@@ -71,7 +71,7 @@
     color: var(--text);
   }
   body.edition-v12.portfolio-backdrop-on :is(.ed-kicker, .tool-hero .tool-eyebrow, .summary-kicker) {
-    color: var(--title-start);
+    color: color-mix(in srgb, var(--title-end) 75%, var(--text));
     text-shadow: 0 1px 5px var(--bg);
   }
   body.edition-v12 .case-splash .case-series {
@@ -85,9 +85,9 @@
       .studio-intro h1 em, .lost-cover h1 em .im-word
     ) {
       /* Apply directly to the words so the existing title motion remains visible. */
-      background-image: linear-gradient(116deg, var(--title-start) 8%, var(--title-end) 53%,
-        var(--title-glint) 75%, var(--title-end) 96%);
-      background-size: 164% 100%;
+      background-image: linear-gradient(116deg, var(--title-start) 4%, var(--title-end) 41%,
+        var(--title-glint) 70%, var(--title-end) 96%);
+      background-size: 134% 100%;
       background-clip: text;
       color: transparent;
       /* Include descenders in the painted area without moving nearby lines. */
@@ -118,8 +118,41 @@
   }
   .edition-v12 .sheet-stages img { border-color: var(--mount-start); }
   .edition-v12 .sheet-stages li + li img { border-color: var(--mount-end); }
-  body.edition-v12 .case-contact-sheet .sheet-stages strong { color: var(--title-start); }
+  body.edition-v12 .case-contact-sheet .sheet-stages strong { color: var(--title-glint); }
   body.edition-v12 .case-contact-sheet .sheet-stages li + li strong { color: var(--title-end); }
+
+  /* Tint titles on reading surfaces with the colors of the project. */
+  body.edition-v12 :is(.summary-hero .summary-role span, .tool-hero .tool-intro-note strong,
+      .case-contact-sheet .sheet-intro h2, .case-v3 .features-chapter h2, .match-output h3,
+      .case-v3 .proof-chapter h2 .im-word:last-child, .lost-cover main .v8-error-code) {
+    color: var(--title-end);
+  }
+  body.edition-v12 :is(.case-v3 .outcome-chapter h2, .summary-photo-frame .summary-frame-label,
+      .summary-photo-frame figcaption span:last-child, .case-plate .workflow-caption .demo-step) {
+    color: var(--title-glint);
+  }
+  .edition-v12 :is(.flow-steps, .evidence-grid, .stack-table, .proof-list) > :nth-child(odd) {
+    --item-ink: var(--title-end);
+  }
+  body.edition-v12 :is(.case-v3 .flow-steps h3, .case-v3 .evidence-grid h3,
+      .case-v3 .stack-table dt, .proof-item h3 a) {
+    color: color-mix(in srgb, var(--item-ink, var(--title-glint)) 88%, var(--text));
+  }
+  body.edition-v12 .translation-panel .step-head h2 { color: #6624bb; }
+  [data-theme="dark"] body.edition-v12 .translation-panel .step-head h2 { color: var(--station); }
+  body.edition-v12 .source-panel .step-head h2 { color: var(--title-end); }
+  body.edition-v12 .export-panel .step-head h2 { color: var(--station); }
+
+  /* Photos and film chapters keep a dark backing in both themes. */
+  body.edition-v12 :is(.banner-copy, .stack-aperture, .film-copy, .lost-destinations)
+      h2 .im-word:last-child {
+    color: var(--gem-light);
+    text-shadow: 0 2px 12px #040921bc;
+  }
+  body.edition-v12 :is(.tool-section .banner-copy .tool-eyebrow, .next-chapter .chapter-label) {
+    color: #111436;
+    background: linear-gradient(115deg, var(--gem-light), #ebedff);
+  }
 
   /* Color is linked to the action. In button groups without a primary
      action use the sibling order, as on the main portfolio page. */

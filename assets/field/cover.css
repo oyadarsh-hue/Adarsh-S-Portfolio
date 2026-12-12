@@ -209,15 +209,11 @@ html:not(.js) #themeToggle, .site-bar #menuButton {display:none}
 }
 .hero-role .role-label {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .hero-role .role-text {
-  display:inline-block;position:relative;padding:0 .2em .015em 0;white-space:nowrap;
+  display:inline-block;position:relative;padding:0 .035em .015em 0;white-space:nowrap;
   color:transparent;background:var(--role-gradient);background-clip:text;
 }
-.hero-role .role-text::after {
-  content:"";position:absolute;top:13%;bottom:10%;right:0;width:.065em;
-  border-radius:1px;background:var(--accent);
-}
 #main .hero .intro-line {
-  font:430 clamp(1rem,1.34vw,1.27rem)/1.62 var(--body);letter-spacing:-.01em;
+  position:relative;font:500 clamp(1rem,1.34vw,1.27rem)/1.62 var(--body);letter-spacing:-.01em;
   margin:21px 0 30px;padding:0;max-width:min(100%,29em);color:var(--sub);
   text-wrap:pretty;
 }
@@ -503,7 +499,6 @@ html:not(.js) #themeToggle, .site-bar #menuButton {display:none}
 @keyframes glint {0%,100% {opacity:.9;scale:1}45% {opacity:.3;scale:.62}}
 @keyframes afloat {to {translate:0 -6px}}
 @keyframes pulse-location {50% {box-shadow:0 0 0 6px var(--status-halo),0 0 11px #27f7a6}}
-@keyframes type-caret {50% {opacity:.12}}
 @media(prefers-reduced-motion:no-preference) {
   #hero-title > span {animation:name-in .62s cubic-bezier(.15,.75,.22,1) backwards}
   #hero-title .last-name {
@@ -517,7 +512,6 @@ html:not(.js) #themeToggle, .site-bar #menuButton {display:none}
   .work-index.in-view a:nth-child(4)::after {animation-delay:.57s}
   .hero:not(.in-view) .portrait-mat::before {animation-play-state:paused}
   #hero-title .flourish {stroke-dasharray:1;animation:sign .75s ease-out .48s backwards}
-  .hero-role .role-text::after {animation:type-caret 1.25s ease infinite}
   .availability::before {animation:pulse-location 2.8s ease infinite}
   .studio-portrait .glint {animation:glint 4.8s ease-in-out infinite}
   .studio-portrait .tech-code {animation:afloat 3.2s ease-in-out infinite alternate}
@@ -528,7 +522,6 @@ html:not(.js) #themeToggle, .site-bar #menuButton {display:none}
   .glint,.orbit,#hero-title svg {display:none}
 }
 @media(prefers-reduced-motion:reduce) {
-  .hero-role .role-text::after {display:none}
   .studio-button,.work-index a,.work-index img,.studio-button::before {transition:none!important}
 }
 @media (forced-colors:none) {
@@ -543,3 +536,63 @@ html:not(.js) #themeToggle, .site-bar #menuButton {display:none}
   .hero-role .role-text[data-project=deciphera] {--role-gradient:linear-gradient(110deg,#bb99ff,#ff84cb 58%,#ffaf96)}
   [data-theme=light] .hero-role .role-text[data-project=deciphera] {--role-gradient:linear-gradient(110deg,#6813b7,#ab1383 52%,#ba3d17)}
 }
+
+/* Rich ink for the four areas of work. Keep the text in flow at all times. */
+@media screen and (forced-colors:none) {
+  body.folio-home {
+    --build:#c8adff;--vision:#40f2e0;--privacy:#ffbe6d;--writing:#ff9bd7;
+    --signature-ink:linear-gradient(112deg,#fff 2%,#e4eeff 34%,#a8dbff 65%,#bcacff 95%);
+  }
+  [data-theme=light] body.folio-home {
+    --build:#5422be;--vision:#00665e;--privacy:#a43800;--writing:#a10a61;
+    --signature-ink:linear-gradient(112deg,#11143e 5%,#1d2169 42%,#1946ab 68%,#5527b5 98%);
+  }
+  #main .hero .intro-line span {font-weight:720}
+  .intro-line .build {color:var(--build)}
+  .intro-line .vision {color:var(--vision)}
+  .intro-line .privacy {color:var(--privacy)}
+  .intro-line .writing {color:var(--writing)}
+  [data-theme=dark] #main .hero .intro-line {text-shadow:0 1px 5px #050621,0 0 10px #07082199}
+  @supports (background-clip:text) {
+    #hero-title .first-name {
+      color:transparent;background-image:var(--signature-ink);background-clip:text;
+      background-size:128% 100%;background-position:60% 50%;
+    }
+  }
+  #nav > a {color:color-mix(in srgb,var(--link-accent,var(--accent)) 72%,var(--copy))}
+  #nav > a[aria-current] {color:var(--link-accent,var(--accent))}
+  #nav > a::after {height:3px;background:linear-gradient(90deg,var(--link-accent,#754dff),#ef3196,#ff994c)}
+  .reach span svg {color:var(--writing)}
+  .reach span {font-weight:610;color:color-mix(in srgb,var(--build) 45%,var(--sub))}
+  .work-index a strong {
+    background:linear-gradient(112deg,#fff 35%,var(--tile));
+    background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 3px #08062397);
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  /* Suppress the first-paint flash until the observer has run. If the script
+     fails to load, the complete introduction becomes visible automatically. */
+  @supports selector(::highlight(intro-pending)) {
+    .js .intro-line:not(.ink-ready) {animation:ink-ready .75s step-end}
+  }
+  /* Some engines still paint the parent shadow through a transparent range. */
+  [data-theme] #main .hero .intro-line.typing {text-shadow:none}
+  .intro-line::highlight(intro-pending),.intro-line *::highlight(intro-pending) {
+    color:transparent;text-shadow:none;
+  }
+  .intro-line.typing::after {
+    content:"";position:absolute;top:var(--cursor-y);left:var(--cursor-x);
+    translate:1px -50%;width:.14em;height:1.08em;border-radius:.1em;pointer-events:none;
+    background:linear-gradient(var(--vision),var(--build) 45%,var(--writing));
+    box-shadow:0 0 .35em color-mix(in srgb,var(--build) 52%,transparent);
+    animation:pen-pulse .8s ease-in-out infinite;
+  }
+  #hero-title .first-name {
+    animation:name-in .62s cubic-bezier(.15,.75,.22,1) backwards,ink-shift 5.8s ease-in-out infinite alternate;
+  }
+  #nav > a, #nav summary {transition:color .2s,translate .25s}
+  #nav > a:is(:hover,:focus-visible),#nav summary:is(:hover,:focus-visible) {translate:0 -2px}
+}
+@keyframes ink-ready {from {opacity:0} to {opacity:1}}
+@keyframes pen-pulse {50% {opacity:.58}}
+@keyframes ink-shift {from {background-position:0% 50%} to {background-position:100% 50%}}
