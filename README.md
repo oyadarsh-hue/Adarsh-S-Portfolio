@@ -2,13 +2,25 @@
 
 ## Current visual design
 
-The opening pairs a studio-style AI adaptation of Adarsh’s headshot with software-development footage. The original JPEG remains in About and the recruiter overview. The new photo shortcuts lead to Projects, Internships, Education and Skills. The gallery below still rotates the five credited development photos.
+The opening pairs a studio-style AI adaptation of Adarsh’s headshot with original animations of his five projects. The original JPEG remains in About and the recruiter overview. The new photo shortcuts lead to Projects, Internships, Education and Skills. The gallery below still rotates the five credited development photos.
 
 The header switch selects a bright daylight theme or a deep navy night theme. Both follow the system setting until a visitor chooses a theme. The site remembers that choice across pages in local storage. The AS logo in `assets/field/mark.svg` scales to any resolution.
 
-The portfolio serves **50 silent video backgrounds** from this repository. Ten topics each have five distinct clips. The footage illustrates the work, skills and settings. It does not document Adarsh’s actual classes or employers. The named schools and internship albums keep their own photographs.
+The introduction and project sections play **15 original animations** from `assets/workflows/`. These are illustrations of the documented workflows. All geometry, type, sample manuscript textures and animation were rendered specifically for the portfolio. No existing project video or stock footage supplies frames for these animations.
 
-- `assets/field/portfolio-clips.js` lists each creator, original [Pexels](https://www.pexels.com/license/) source and local video paths. The workspace poster and the four shortcut images are frame grabs from these sources.
+| Project | First clip | Second clip | Third clip |
+| --- | --- | --- | --- |
+| AssentTag | Compare 3D facial landmarks | Match the uploader | Mask the other faces, following the academic design |
+| EpigraphiX-AI | Find Malayalam lines on a simulated palm leaf | Illustrate adaptive thresholding | Inspect individual glyphs |
+| QuietNote | Create a single-use share | Race two readers | Allow one conditional database update |
+| AegisForge-X | Mask comments in sample code | Preserve the source line | Fingerprint the sample with SHA-256 |
+| Deciphera | Simulate a transfer | Track its state | Explain the event to three audiences |
+
+The homepage cycles through all five projects before starting the next step of each. The counter beside the portrait identifies the current clip. Each card and case study plays only its own three clips. Scrolling between thirds of a project selects its steps in either direction. When scrolling stops, the playlist keeps advancing. The inline frames use the same video decoder as the background. Each silent clip lasts 4.5 seconds at 24 fps and ships as both 3840 × 2160 and 1280 × 720 H.264. `assets/field/portfolio-demos.js` defines the playlists. If a video fails, the player retries in HD and then skips to the next animation.
+
+Other sections use a collection of 50 silent background clips across ten topics. The footage illustrates the work, skills and settings. It does not document Adarsh’s actual classes or employers. The named schools and internship albums keep their own photographs.
+
+- `assets/field/portfolio-clips.js` lists each creator, original [Pexels](https://www.pexels.com/license/) source and local video paths. The four shortcut images are frame grabs from these sources.
 - `assets/field/portfolio-scenes.js` assigns playlists, backup loops and still images to sections and pages. `portfolio-motion.js` loads one active clip, briefly overlapping the next for a crossfade. Backgrounds have no playback buttons.
 - The clips are up to eight seconds long and encoded as H.264 at 24 fps. They retain their original 3840 × 2160 resolution in `assets/ambient/uhd/`. The player selects UHD at 1920 physical pixels or wider, with 1280 × 720 files for smaller displays, narrow viewports, slow connections or UHD playback failures.
 - Scrolling changes the camera position and magnification within each section. Playback speeds up to 1.28× while scrolling, then eases back to 1×.

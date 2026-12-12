@@ -21,6 +21,29 @@
   }
   if (!stages.length) return;
 
+  // Alternate projects before moving to their second and third demonstrations.
+  // Project views never fall back to stock footage, even on a failed download.
+  const projects = ['assenttag', 'epigraphix-ai', 'quietnote', 'aegisforge-x', 'deciphera'];
+  const overviews = ['hero', 'work-index', 'project-gallery', 'projects'];
+  const demos = window.portfolioDemos || {};
+  const caseProject = document.querySelector('main[data-project]')?.dataset.project;
+  function demonstrations(project) {
+    return (demos[project] || []).map((clip, demo) => ({...clip, project, demo}));
+  }
+  for (const stage of stages) {
+    stage.project = stage.el.dataset.pf || caseProject;
+    const start = overviews.indexOf(stage.key);
+    stage.demoOnly = Boolean(stage.project) || start >= 0;
+    if (stage.project) {
+      stage.clips = demonstrations(stage.project);
+    } else if (start >= 0) {
+      const order = projects.slice(start).concat(projects.slice(0, start));
+      stage.clips = order.flatMap(demonstrations).sort((a, b) => a.demo - b.demo);
+    } else {
+      stage.clips = window.portfolioClips?.[stage.scene.topic] || [];
+    }
+  }
+
   // Isolate decorative media from the portfolio's film and narration controls.
   const layer = document.createElement('div');
   layer.className = 'portfolio-backdrop';
@@ -31,6 +54,8 @@
     video {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;
       opacity:0;transition:opacity 800ms ease,transform 240ms cubic-bezier(.2,.7,.3,1);
       transform:translate3d(0,var(--scene-pan,0%),0) scale(var(--scene-zoom,1.08))}
+    /* Keep the step caption inside the preview, away from the page copy. */
+    video[data-project] {height:140%;top:-20%;filter:saturate(1.3) blur(2px)}
     video[data-current],video[data-outgoing] {opacity:1}
     @media(prefers-reduced-motion:reduce) {video {transition:none}}
   `;
@@ -40,7 +65,10 @@
 
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const connection = navigator.connection;
-  const nextIndex = new Map();
+  // Only crossing a scroll band changes the requested slot. Idle rotation can
+  // advance independently without a resize or a one-pixel scroll resetting it.
+  let band = 0, slot = 0, rotation;
+  let preferHD = false;
   let active, current, incoming, outgoing;
   let frame, delay, timeout, fade;
   let foreground = false;
@@ -52,7 +80,7 @@
   }
   function preferredQuality() {
     const slow = ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
-    return !slow && innerWidth > 760 && innerWidth * devicePixelRatio >= 1920 ? 'url' : 'hd';
+    return !preferHD && !slow && innerWidth > 760 && innerWidth * devicePixelRatio >= 1920 ? 'url' : 'hd';
   }
   function release(video) {
     if (!video) return;
@@ -67,6 +95,8 @@
     outgoing = null;
   }
   function cancelLoad() {
+    clearTimeout(rotation);
+    rotation = 0;
     clearTimeout(delay);
     delay = 0;
     clearTimeout(timeout);
@@ -97,16 +127,32 @@
     drive = Math.min(.28, drive + delta / window.innerHeight);
     if (!rateTimer) easeRate();
   }
+  function matchesTarget() {
+    return current?.dataset.scene === active.key && Number(current.dataset.slot) === slot;
+  }
   function stop(unload) {
     resetRate();
     cancelLoad();
     finishFade();
     current?.pause();
-    if (unload || current?.dataset.scene !== active?.key) {
+    if (unload || !matchesTarget()) {
       release(current);
       current = null;
       layer.removeAttribute('data-ready');
-      delete layer.dataset.clip;
+      for (const key of ['clip', 'title', 'project', 'demo']) delete layer.dataset[key];
+    }
+  }
+  function advance() {
+    if (incoming || delay || !active.clips.length || foreground || document.hidden || staticPreference()) return;
+    cancelLoad();
+    slot = (slot + 1) % active.clips.length;
+    load();
+  }
+  function startRotation() {
+    if (!rotation && active.clips.length > 1) {
+      // Wall time remains reliable even during stalls, loops and missed timeupdates.
+      const interval = current.dataset.project ? 5000 : current.dataset.clip === 'fallback' ? 2200 : 4200;
+      rotation = setTimeout(advance, interval);
     }
   }
 
@@ -115,34 +161,54 @@
     finishFade();
     const stage = active;
     const {topic, src} = stage.scene;
-    const clips = window.portfolioClips?.[topic] || [];
-    const index = nextIndex.get(topic) || 0;
-    const clip = quality !== 'fallback' && clips[index];
+    const index = slot;
+    const clip = quality !== 'fallback' && stage.clips[index];
+    if (!clip && stage.demoOnly) return;
     const video = document.createElement('video');
     incoming = video;
     video.playsInline = true;
     video.muted = video.defaultMuted = true;
-    video.loop = true;
+    // Short demonstrations run to completion. Keep their final frame on screen
+    // while the next shot buffers, instead of replaying the opening frames.
+    video.loop = !clip?.project;
     video.preload = 'none';
     video.disablePictureInPicture = true;
     video.disableRemotePlayback = true;
     video.dataset.scene = stage.key;
+    video.dataset.topic = topic;
+    video.dataset.slot = index;
+    video.dataset.clip = clip ? index : 'fallback';
+    video.dataset.title = clip ? clip.title : stage.scene.title;
+    if (clip?.project) {
+      video.dataset.project = clip.project;
+      video.dataset.demo = clip.demo;
+    }
     video.src = new URL(clip ? clip[quality] : src, site).href;
     shadow.append(video);
 
     function failed(error) {
-      if (stage !== active || (video !== incoming && video !== current)) return;
+      if (stage !== active || slot !== index || (video !== incoming && video !== current)) return;
       if (video === current && incoming) return;
       cancelLoad();
-      if (clip && error?.name !== 'NotAllowedError') {
-        // Retain the selected scene when UHD decoding or bandwidth is limited.
-        load(quality === 'url' ? 'hd' : 'fallback');
+      if (error?.name === 'NotAllowedError') {
+        stop(true);
+        // Let the next ordinary interaction satisfy restrictive autoplay policies.
+        window.addEventListener('pointerup', sync, {once: true});
+        window.addEventListener('keydown', sync, {once: true});
+      } else if (clip && quality === 'url') {
+        preferHD = true;
+        load('hd');
+      } else if (clip && !stage.demoOnly) {
+        load('fallback');
       } else {
-        stop(true); // Leave the section's still visible if playback is unavailable.
+        // Never substitute unrelated footage on a project. Retry the next
+        // demonstration after a short delay, even if no media events arrive.
+        stop(true);
+        rotation = setTimeout(advance, 1500);
       }
     }
     video.addEventListener('error', failed);
-    timeout = setTimeout(failed, quality === 'url' ? 5000 : 8000);
+    timeout = setTimeout(failed, quality === 'url' ? 3500 : 5500);
     video.play().then(() => {
       if (video !== incoming) return;
       clearTimeout(timeout);
@@ -157,14 +223,16 @@
       incoming = null;
       video.setAttribute('data-current', '');
       layer.setAttribute('data-ready', '');
-      layer.dataset.clip = clip ? index : 'fallback';
-      if (!clip || clips.length < 2) return;
-      nextIndex.set(topic, (index + 1) % clips.length);
-      // Start only the next clip near the cut. Loop underneath during buffering.
-      video.addEventListener('timeupdate', () => {
-        if (current !== video || stage !== active || video.paused || incoming) return;
-        if (video.currentTime >= video.duration - 1.2) load();
+      for (const key of ['clip', 'title', 'project', 'demo']) {
+        if (key in video.dataset) layer.dataset[key] = video.dataset[key];
+        else delete layer.dataset[key];
+      }
+      startRotation();
+      if (clip) video.addEventListener(clip.project ? 'ended' : 'timeupdate', () => {
+        if (current !== video || stage !== active || slot !== index) return;
+        if (video.ended || (!video.paused && video.currentTime >= video.duration - 1.1)) advance();
       });
+      layer.dispatchEvent(new CustomEvent('portfolio:clip', {bubbles: true, detail: {video}}));
     }, failed);
   }
 
@@ -173,15 +241,19 @@
     if (staticPreference()) return stop(true);
     if (document.hidden || foreground) return stop(false);
     schedule();
-    if (current?.dataset.scene === active.key) {
+    if (matchesTarget()) {
       if (current.paused) current.play().catch(() => {});
-    } else if (!delay) {
+      startRotation();
+    } else if (!delay && !rotation) {
       load();
     }
   }
-  function select(stage) {
+  function select(stage, nextBand) {
     cancelLoad();
     const initial = !active;
+    band = slot = nextBand;
+    if (stage.demoOnly && current && (!current.dataset.project ||
+        (stage.project && current.dataset.project !== stage.project))) stop(true);
     // Keep the outgoing shot in place while the new section starts its pan.
     for (const video of [current, outgoing]) {
       if (!video) continue;
@@ -197,7 +269,7 @@
     layer.style.setProperty('--scene-poster', 'url(' + JSON.stringify(poster) + ')');
     // Skip brief intermediate sections during smooth anchor jumps or fast scrolling.
     if (initial) return sync();
-    delay = setTimeout(() => { delay = 0; sync(); }, 160);
+    delay = setTimeout(() => { delay = 0; sync(); }, 130);
   }
 
   function paint() {
@@ -217,14 +289,21 @@
       }
     }
     if (!best) return;
-    if (best !== active) select(best);
-    if (foreground || staticPreference()) return;
     // The opening is already partly in view at scrollY = 0. Give it a full
     // camera move from there. The scale covers the pan at both extremes.
     const hero = best.key === 'hero';
     const position = hero ? window.scrollY / Math.max(innerHeight * .5, bounds.bottom + window.scrollY - focus)
                           : (focus - bounds.top) / bounds.height;
     const progress = Math.min(1, Math.max(0, position));
+    const count = best.project ? best.clips.length :
+      Math.min(best.clips.length, Math.ceil(bounds.height / (innerHeight * .75)));
+    // Leave room for small scrolls in the opening. Longer pages divide into
+    // viewport-sized bands and project cards always use one third per shot.
+    const heroStep = Math.max(150, (bounds.bottom + window.scrollY - focus) / 3);
+    const nextBand = hero ? Math.min(2, Math.floor(Math.max(0, window.scrollY) / heroStep))
+                          : Math.max(0, Math.min(count - 1, Math.floor(progress * count)));
+    if (best !== active || nextBand !== band) select(best, nextBand);
+    if (foreground || staticPreference()) return;
     const pan = hero ? -9 * progress : 6 - 15 * progress;
     const zoom = hero ? 1.08 + .12 * progress : 1.14 + .07 * progress;
     layer.style.setProperty('--scene-pan', pan.toFixed(3) + '%');

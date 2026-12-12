@@ -1,0 +1,93 @@
+.workflow-preview, .workflow-caption { display: none; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Reserve the card's video and caption areas before the first frame arrives. */
+  #main #projects .project-card .folio-proof {
+    align-self: center;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 0;
+    background: var(--film-stock);
+    border-color: var(--film-line);
+    box-shadow: 0 10px 24px -14px var(--film-shadow);
+  }
+  #main #projects .folio-proof::before { display: none; }
+  #main #projects .folio-proof-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 0;
+  }
+  #main #projects .folio-proof figcaption {
+    position: static;
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    max-width: none;
+    padding: 8px 14px;
+    font: 530 .8rem/1.35 "DM Sans", sans-serif;
+    background: transparent;
+    color: var(--film-copy);
+  }
+  #main #projects .showing-demo .folio-proof-controls,
+  .showing-demo :is(.folio-concept-caption, .folio-workflow-caption, .plate-caption, .im-optics) {
+    display: none;
+  }
+  .showing-demo :is(#plate-artwork, .folio-proof-image) img { visibility: hidden; }
+  .showing-demo .workflow-preview {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: #080b1a;
+    pointer-events: none;
+  }
+  .edition-v12 .case-plate .plate-aperture { aspect-ratio: 16 / 9; }
+  /* Leave room for the full diagram and original photograph when requested.
+     The video can be shorter on a phone, with no letterboxing or cropping. */
+  .edition-v12 .case-plate .plate-artwork .ed-picture { min-height: 255px; }
+  .edition-v12 .case-plate.showing-demo .plate-aperture { min-height: 0; }
+  .showing-demo .workflow-caption {
+    --cue: var(--ink-accent, var(--rim));
+    flex: 1 1 auto;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-width: 0;
+    font: 650 clamp(.8rem, 1vw, .94rem)/1.3 "DM Sans", sans-serif;
+    letter-spacing: -.01em;
+    text-align: left;
+    text-transform: none;
+  }
+  .workflow-caption .demo-step {
+    color: var(--cue);
+    white-space: nowrap;
+    font: 600 .74rem/1.3 "IBM Plex Mono", monospace;
+  }
+  .workflow-caption .demo-title { overflow-wrap: anywhere; }
+  .workflow-caption .demo-segments { display: flex; gap: 4px; margin-left: auto; }
+  .demo-segments i {
+    width: clamp(10px, 1.3vw, 20px);
+    height: 4px;
+    background: currentColor;
+    opacity: .2;
+    border-radius: 5px;
+  }
+  .workflow-caption[data-step="1"] i:first-child,
+  .workflow-caption[data-step="2"] i:nth-child(2),
+  .workflow-caption[data-step="3"] i:last-child {
+    background: var(--cue);
+    opacity: 1;
+  }
+  @media (max-width: 1080px) {
+    .edition-v12 .case-plate.showing-demo figcaption { flex-wrap: wrap; gap: 12px; }
+    .case-plate.showing-demo .workflow-caption { flex-basis: 100%; }
+  }
+  @media (max-width: 700px) {
+    #main .case-splash .cover-image { grid-row: 2; }
+    #main .case-splash .case-contact-sheet { grid-row: 3; }
+  }
+}

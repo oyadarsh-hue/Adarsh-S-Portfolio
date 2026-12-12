@@ -18,7 +18,7 @@ body.folio-home {
     radial-gradient(ellipse at 88% 47%,#a423ed6b,transparent 55%);
   --chapter-shade:linear-gradient(120deg,var(--haze),#0709209c 75%,#0b0927bf);
   background-color:var(--canvas);
-  background-image:var(--hero-shade),url(../ambient/workspace.webp);
+  background-image:var(--hero-shade),url(../workflows/assenttag.webp);
   background-size:cover; background-attachment:fixed; background-position:center;
 }
 :root[data-theme="light"] body.folio-home {
@@ -344,4 +344,53 @@ html:not(.js) #themeToggle, .site-bar #menuButton {display:none}
 }
 @media(forced-colors:active) {
   #main .hero .hero-role, #hero-title span {color:CanvasText}
+}
+
+/* A full-color view of the current film shares the hero video's decoder. */
+.studio-portrait .demo-monitor {
+  position:absolute;
+  z-index:3;
+  width:65%;
+  bottom:-6%;
+  left:-29%;
+  rotate:-6deg;
+  pointer-events:none;
+  visibility:hidden;
+}
+.demo-monitor.showing-demo {
+  visibility:visible;
+  border:1px solid #b7d5ff99;
+  border-radius:14px;
+  background:#090c20;
+  box-shadow:0 12px 30px -7px #190b4691, 0 2px 6px #0a142055;
+  overflow:hidden;
+}
+.demo-monitor .demo-screen {display:block;position:relative;aspect-ratio:16/9}
+.studio-portrait .demo-monitor .workflow-caption {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+  color:white;
+  padding:7px 10px;
+  font:650 clamp(11px,.98vw,15px)/1.2 var(--body);
+}
+.studio-portrait .demo-monitor .demo-step {
+  order:1;
+  color:#77f4e3;
+  font-size:.9em;
+}
+.studio-portrait .demo-monitor .demo-title {white-space:nowrap}
+@media(max-width:1100px) {
+  .studio-portrait .demo-monitor {left:-22%;width:67%}
+}
+@media(max-width:930px) {
+  .studio-portrait .demo-monitor .workflow-caption {padding:6px 7px;font-size:10px}
+}
+@media(max-width:700px) {
+  .studio-portrait .demo-monitor {width:74%;left:-34%;bottom:-9%;border-radius:10px}
+  .studio-portrait .demo-monitor .workflow-caption {padding:5px 7px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .studio-portrait .demo-monitor {display:none}
 }

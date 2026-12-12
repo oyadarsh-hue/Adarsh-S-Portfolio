@@ -57,9 +57,12 @@ def wait_for_ambient(page, name, topic):
     page.wait_for_function("""([name, topic]) => {
         const backdrop = document.querySelector('body > .portfolio-backdrop');
         const video = backdrop?.shadowRoot?.querySelector('video[data-current]');
-        const clip = window.portfolioClips?.[topic]?.[backdrop?.dataset.clip];
-        return clip && backdrop.dataset.scene === name && backdrop.dataset.topic === topic
-            && video?.dataset.scene === name && video.currentSrc.endsWith('/' + clip.hd)
+        const data = video?.dataset;
+        if (!data || data.scene !== name || data.topic !== topic ||
+            ['scene','topic','clip','title','project','demo'].some(k => backdrop.dataset[k] !== data[k])) return false;
+        const clip = name === 'hero' ? window.portfolioDemos?.[data.project]?.[data.demo]
+                                     : window.portfolioClips?.[topic]?.[data.clip];
+        return clip && data.title === clip.title && video.currentSrc.endsWith('/' + clip.hd)
             && video.videoWidth === 1280 && video.videoHeight === 720
             && video.muted && video.playsInline && !video.controls && !video.paused
             && video.currentTime > 0 && getComputedStyle(video).opacity === '1';
@@ -76,6 +79,7 @@ def verify_backdrop_pixels(page, test):
         if index:
             video.evaluate('v => { v.currentTime = v.duration - .8 }')
             expect(page.locator('.portfolio-backdrop')).to_have_attribute('data-clip', '1')
+            expect(page.locator('.portfolio-backdrop')).to_have_attribute('data-project', 'epigraphix-ai')
             wait_for_ambient(page, 'hero', 'workspace')
         for selector, frames in captures.items():
             frames.append(base64.b64encode(page.locator(selector).screenshot(type='png')).decode('ascii'))
@@ -602,7 +606,8 @@ with run_suite("backgrounds") as (browser, test):
         )
         test.visit(page)
         wait_for_ambient(page, 'hero', 'workspace')
-        test.check({urlsplit(url).path for url in requests} == {urlsplit(test.base).path + 'assets/ambient/workspace.mp4'},
+        opening_clip = page.evaluate('window.portfolioDemos.assenttag[0].hd')
+        test.check(set(requests) == {test.base + opening_clip},
                    'Only the visible hero background streams before a foreground film is selected')
         player = page.locator('.portfolio-backdrop video[data-current]')
         expect(page.locator('.portfolio-motion-toggle, .portfolio-backdrop button')).to_have_count(0)
@@ -658,7 +663,7 @@ with run_suite("backgrounds") as (browser, test):
         test.check(specialties.evaluate_all("li=>li.every(e=>e.offsetHeight>0 && !e.closest('[aria-hidden=true]'))"),
                    "All three specialties remain readable and accessible together")
         expect(backdrop.locator('video')).to_have_count(0)
-        expect(backdrop).to_have_css('background-image', re.compile(r'/assets/ambient/workspace\.webp'))
+        expect(backdrop).to_have_css('background-image', re.compile(r'/assets/workflows/assenttag\.webp'))
         verify_story(page,test,static=True)
         page.emulate_media(reduced_motion="no-preference")
         scroll(page, 0)
@@ -802,7 +807,8 @@ with run_suite("backgrounds") as (browser, test):
         page = test.page(context)
         ambient_requests = []
         page.on('request', lambda req: ambient_requests.append(req.url)
-                if '/assets/ambient/' in req.url and urlsplit(req.url).path.endswith('.mp4') else None)
+                if ('/assets/ambient/' in req.url or '/assets/workflows/' in req.url)
+                and urlsplit(req.url).path.endswith('.mp4') else None)
         test.visit(page, "?film=journey#showreel")
         expect(page.locator('.portfolio-backdrop video')).to_have_count(0)
         test.check(not ambient_requests, 'Reduced motion displays the still without downloading a background film')

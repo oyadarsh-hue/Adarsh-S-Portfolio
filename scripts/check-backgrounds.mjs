@@ -305,21 +305,30 @@ runInNewContext(readFileSync(root + 'assets/field/portfolio-clips.js', 'utf8'), 
 const backgrounds = Object.values(catalogue.portfolioClips).flat();
 assert.equal(backgrounds.length, 50);
 assert.equal(new Set(backgrounds.map(clip => clip.source)).size, 50, 'Each clip needs a unique source');
+runInNewContext(readFileSync(root + 'assets/field/portfolio-demos.js', 'utf8'), {window:catalogue});
+const groups = Object.values(catalogue.portfolioDemos);
+assert(groups.length === 5 && groups.every(clips => clips.length === 3));
 const hashes = new Set();
 for (const clip of backgrounds) {
   assert(clip.author && clip.title && clip.source.startsWith('https://www.pexels.com/video/'));
+}
+
+function checkBackground(clip, directory, minDuration, maxDuration) {
   const times = [];
   for (const [path, w, h] of [[clip.hd, 1280, 720], [clip.url, 3840, 2160]]) {
-    assert(path.startsWith('assets/ambient/'), 'Use site-relative video paths');
-    const bytes = readMediaFile(path.slice('assets/ambient/'.length), 'ambient');
+    const folder = 'assets/' + directory + '/';
+    assert(path.startsWith(folder), 'Use site-relative video paths');
+    const bytes = readMediaFile(path.slice(folder.length), directory);
     const hash = createHash('sha256').update(bytes).digest('hex');
     assert(!hashes.has(hash), path + ' repeats a background video');
     hashes.add(hash);
     const moov = boxes(bytes).find(box => box.type === 'moov');
     assert.equal(boxes(bytes, moov.start, moov.end).filter(box => box.type === 'trak').length, 1,
       path + ' must contain only the silent video track');
-    times.push(inspectFilm(bytes, path, w, h, {minDuration: 2, maxDuration: 8.1, narrated: false}));
+    times.push(inspectFilm(bytes, path, w, h, {minDuration, maxDuration, narrated: false}));
   }
   assert(Math.abs(times[0] - times[1]) < .1, clip.title + ' HD and UHD timing mismatch');
 }
-console.log('PASS: 50 distinct silent backgrounds, each with local fast-start HD and 4K versions.');
+for (const clip of backgrounds) checkBackground(clip, 'ambient', 2, 8.1);
+for (const clip of groups.flat()) checkBackground(clip, 'workflows', 4.49, 4.51);
+console.log('PASS: 15 original project demonstrations and 50 stock clips, each with silent fast-start HD and 4K versions.');

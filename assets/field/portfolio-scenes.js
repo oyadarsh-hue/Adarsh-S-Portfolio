@@ -2,9 +2,8 @@
 window.portfolioScenes = {
   "home": {
     "hero": {
-      "title": "Developer workspace",
-      "src": "assets/ambient/hero.mp4",
-      "poster": "assets/ambient/workspace.webp",
+      "title": "Project demonstrations",
+      "poster": "assets/workflows/assenttag.webp",
       "color": "#f2a657",
       "topic": "workspace"
     },
@@ -17,8 +16,7 @@ window.portfolioScenes = {
     },
     "project-gallery": {
       "title": "Project gallery",
-      "src": "assets/ambient/project-gallery.mp4",
-      "poster": "assets/field/optics-v5.webp",
+      "poster": "assets/workflows/quietnote.webp",
       "color": "#7cb4ff",
       "topic": "projects"
     },
@@ -38,8 +36,7 @@ window.portfolioScenes = {
     },
     "projects": {
       "title": "Selected projects",
-      "src": "assets/ambient/projects.mp4",
-      "poster": "assets/field/folio-photos-v11/circuit-traces.webp",
+      "poster": "assets/workflows/aegisforge-x.webp",
       "color": "#9fc555",
       "topic": "projects"
     },
@@ -138,36 +135,31 @@ window.portfolioScenes = {
     },
     "projects/assenttag.html": {
       "title": "AssentTag",
-      "src": "assets/ambient/case-assenttag.mp4",
-      "poster": "assets/field/folio-cinema-v12/assenttag.webp",
+      "poster": "assets/workflows/assenttag.webp",
       "color": "#d6a1db",
       "topic": "ai"
     },
     "projects/epigraphix-ai.html": {
       "title": "EpigraphiX-AI",
-      "src": "assets/ambient/case-epigraphix-ai.mp4",
-      "poster": "assets/field/folio-cinema-v12/epigraphix-ai.webp",
+      "poster": "assets/workflows/epigraphix-ai.webp",
       "color": "#eba56b",
       "topic": "ai"
     },
     "projects/quietnote.html": {
       "title": "QuietNote",
-      "src": "assets/ambient/case-quietnote.mp4",
-      "poster": "assets/field/folio-cinema-v12/quietnote.webp",
+      "poster": "assets/workflows/quietnote.webp",
       "color": "#73caaa",
       "topic": "security"
     },
     "projects/aegisforge-x.html": {
       "title": "AegisForge-X",
-      "src": "assets/ambient/case-aegisforge-x.mp4",
-      "poster": "assets/field/folio-cinema-v12/aegisforge-x.webp",
+      "poster": "assets/workflows/aegisforge-x.webp",
       "color": "#72bde3",
       "topic": "security"
     },
     "projects/deciphera.html": {
       "title": "Deciphera",
-      "src": "assets/ambient/case-deciphera.mp4",
-      "poster": "assets/field/folio-cinema-v12/deciphera.webp",
+      "poster": "assets/workflows/deciphera.webp",
       "color": "#e9b16d",
       "topic": "projects"
     },
