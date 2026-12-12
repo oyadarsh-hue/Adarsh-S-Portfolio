@@ -19,7 +19,7 @@
     root.dataset.theme = mode;
     theme.setAttribute('aria-pressed', String(mode === 'dark'));
     theme.title = mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
-    document.querySelector('meta[name="theme-color"]').content = mode === 'dark' ? '#1b1c27' : '#f7f3ec';
+    document.querySelector('meta[name="theme-color"]').content = mode === 'dark' ? '#050612' : '#090a1b';
   }
   theme.addEventListener('click', () => {
     chosenTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -29,9 +29,15 @@
   systemTheme.addEventListener('change', applyTheme);
   applyTheme();
 
+  const more = byId('more-links');
+  document.addEventListener('click', event => {
+    if (!more.contains(event.target) || event.target.closest('a')) more.open = false;
+  });
+
   const menu = byId('menuButton');
   const nav = byId('nav');
   function setMenu(open) {
+    if (!open) more.open = false;
     nav.classList.toggle('open', open);
     menu.setAttribute('aria-expanded', String(open));
   }
@@ -45,10 +51,17 @@
     if (!nav.contains(event.target) && !menu.contains(event.target)) setMenu(false);
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+    if (event.key !== 'Escape') return;
+    if (more.open) {
+      more.open = false;
+      more.querySelector('summary').focus();
+    } else if (menu.getAttribute('aria-expanded') === 'true') {
       setMenu(false);
       menu.focus();
     }
+  });
+  nav.addEventListener('focusout', event => {
+    if (event.relatedTarget && !nav.contains(event.relatedTarget) && event.relatedTarget !== menu) setMenu(false);
   });
   mobileMenu.addEventListener('change', () => setMenu(false));
 
@@ -79,11 +92,6 @@
   function paint() {
     scheduled = false;
     const still = systemMotion.matches;
-    const offset = still ? 0 : Math.min(window.scrollY, hero.offsetHeight);
-    hero.style.setProperty('--scene-shift', Math.min(22, offset * .055).toFixed(2) + 'px');
-    hero.style.setProperty('--scene-turn', (offset * .14).toFixed(2) + 'deg');
-    hero.style.setProperty('--print-turn', (-5 + Math.min(8, offset * .025)).toFixed(2) + 'deg');
-    hero.style.setProperty('--title-slide', Math.min(18, offset * .06).toFixed(2) + 'px');
     for (const anchor of typeFrames) {
       const box = anchor.getBoundingClientRect();
       const progress = Math.max(0,Math.min(1,(innerHeight - box.top) / (innerHeight + box.height)));

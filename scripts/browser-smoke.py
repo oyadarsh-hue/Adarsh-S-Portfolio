@@ -29,11 +29,11 @@ with run_suite('portfolio') as (browser, test):
              links.every(a => a.hash && document.getElementById(a.hash.slice(1)))"""),
              'The in-page contents names and links every section')
         contents.locator('summary').click()
-        shortcuts = page.locator('.folio-shortcuts a')
+        shortcuts = page.locator('.work-index a')
         expect(shortcuts).to_have_count(4)
         test.check(set(shortcuts.evaluate_all('links=>links.map(a=>a.hash)')) ==
-                   {'#projects','#education','#experience','#publication'},
-                   'The four photo shortcuts lead to the project, education, internship and publication sections')
+                   {'#projects','#education','#experience','#skills'},
+                   'The four photo shortcuts lead to the project, education, internship and skills sections')
         test.check(shortcuts.evaluate_all("""async links=>{for(const link of links){
             const photo=link.querySelector('img');if(!photo || !link.textContent.trim())return false;
             await photo.decode();if(photo.naturalWidth<150)return false;
@@ -100,7 +100,7 @@ with run_suite('portfolio') as (browser, test):
             hero_portrait.evaluate('i => i.decode()')
             picture = hero_portrait.bounding_box()
             if width <= 700:
-                gap = page.locator('.hero-role').evaluate('role => role.getBoundingClientRect().top - document.querySelector(".hero-portrait").getBoundingClientRect().bottom')
+                gap = page.locator('.hero-role').evaluate('role => role.getBoundingClientRect().top - document.querySelector(".studio-portrait").getBoundingClientRect().bottom')
                 test.check(gap >= 4, f'Portrait and role have separate rows at {width}px')
             test.check(picture is not None and picture['width'] >= (295 if width >= 1200 else 160)
                        and picture['height'] >= 145 and picture['x'] >= -1
@@ -175,6 +175,8 @@ with run_suite('portfolio') as (browser, test):
         page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
         test.capture(page, 'portfolio-mobile')
 
+        page.locator('#menuButton').click()
+        page.locator('#more-links summary').click()
         studio = page.get_by_role('link', name=re.compile(r'^Audio studio\b', re.IGNORECASE)).first
         studio.click()
         expect(page).to_have_url(re.compile('^' + re.escape(test.base + 'audio-studio.html') + r'(?:[?#].*)?$'))

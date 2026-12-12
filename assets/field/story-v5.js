@@ -5,10 +5,8 @@
   const stage = section.querySelector('.story-stage');
   const slides = Array.from(stage.querySelectorAll('.story-slide'));
   const controls = Array.from(stage.querySelectorAll('[data-story-to]'));
-  const hero = document.querySelector('.hero-edition');
+  const hero = document.querySelector('.hero');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const letters = hero.querySelectorAll('.name-segment b');
-  letters.forEach((letter,index) => letter.style.setProperty('--letter',index));
   let scheduled = false;
   let active = -1;
   let running = false;

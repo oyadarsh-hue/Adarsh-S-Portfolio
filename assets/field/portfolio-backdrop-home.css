@@ -1,14 +1,14 @@
 /* The page supplies the chapter film. Keep the original editorial photographs,
    diagrams and controls in the foreground and let the page show through the mats. */
 body.folio-home.portfolio-backdrop-on {
-  --film-copy: #fffaf0;
-  --film-secondary: #f2e9d9;
-  --film-warm: #ffd2a0;
-  --film-cool: #aeece0;
-  --film-line: rgb(255 240 218 / .38);
-  --film-panel: rgb(43 35 38 / .59);
-  --film-toolbar: rgb(34 28 35 / .67);
-  background-color: #353039;
+  --film-copy: #f6f7ff;
+  --film-secondary: #dfdff7;
+  --film-warm: #ccadff;
+  --film-cool: #67f2d5;
+  --film-line: rgb(184 179 255 / .31);
+  --film-panel: rgb(20 22 47 / .86);
+  --film-toolbar: rgb(14 16 36 / .9);
+  background-color: #090a1b;
   color: var(--film-copy);
 }
 html[data-theme="dark"] body.folio-home.portfolio-backdrop-on {
@@ -17,15 +17,14 @@ html[data-theme="dark"] body.folio-home.portfolio-backdrop-on {
   --film-warm: #e4c1ff;
   --film-cool: #a6dee9;
   --film-line: rgb(222 216 255 / .32);
-  --film-panel: rgb(16 22 39 / .68);
+  --film-panel: rgb(7 9 26 / .9);
   --film-toolbar: rgb(15 21 36 / .76);
-  background-color: #121824;
+  background-color: #050612;
 }
 
 .folio-home.portfolio-backdrop-on #main,
 .folio-home.portfolio-backdrop-on #main > :is(section, nav, details, .field-band, footer),
 .folio-home.portfolio-backdrop-on #main :is(
-  .hero-typeband, .hero-type-inner, .hero-intro, .hero-panorama, .hero-inner,
   .folio-gallery-inner, .premiere-inner, .reel-inner, .experience-shell,
   .lo-wrap, .lo-panorama, .lo-profile-frame, .lo-chapter-layout,
   .lo-education-overview, .lo-learning-frame, .lo-toolkit-frame, .skill-practice,
@@ -42,37 +41,13 @@ html[data-theme="dark"] body.folio-home.portfolio-backdrop-on {
   background: transparent !important;
 }
 
-/* With the film active, its workspace fills both halves of the cover. The
-   subsequent desk spread still displays the five original workstation photos. */
-.folio-home.portfolio-backdrop-on #main .hero-art {
-  background: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-.folio-home.portfolio-backdrop-on #main .hero-art .hero-image,
-.folio-home.portfolio-backdrop-on #main .hero-photo-label { visibility: hidden; }
-.folio-home.portfolio-backdrop-on #main .hero-role,
-.folio-home.portfolio-backdrop-on #main :is(.hero-kicker, .intro-line, .specialty-list),
-.folio-home.portfolio-backdrop-on #home :is(.identifier, .nav > a:not(.menu-photo)),
-.folio-home.portfolio-backdrop-on #main .hero h1 {
-  color: var(--film-copy);
-  text-shadow: 0 2px 6px #10121caa;
-}
-.folio-home.portfolio-backdrop-on #main .hero h1 .name-segment:last-of-type,
-.folio-home.portfolio-backdrop-on #home .brand-period { color: var(--film-warm); }
-.folio-home.portfolio-backdrop-on #main .hero :is(.hero-role em, .name-dot) { color: var(--film-cool); }
-.folio-home.portfolio-backdrop-on #main .hero .name-flourish { stroke: var(--film-warm); }
-.folio-home.portfolio-backdrop-on #main .hero-kicker { color: var(--film-secondary); }
-.folio-home.portfolio-backdrop-on #home.mast,
-.folio-home.portfolio-backdrop-on #main .hero-bottom,
 .folio-home.portfolio-backdrop-on #main .field-band,
 .folio-home.portfolio-backdrop-on #main .lo-footer {
   background: var(--film-toolbar) !important;
   border-color: var(--film-line);
   color: var(--film-copy);
 }
-.folio-home.portfolio-backdrop-on #home .nav.open,
-.folio-home.portfolio-backdrop-on #home .nav[data-open="true"] { background-color: #262833; }
+
 
 /* The full-bleed chapter covers formerly held a second still behind their
    lettering. Keep that photographic detail faint enough to see the live shot. */
@@ -161,3 +136,91 @@ html[data-theme="dark"] body.folio-home.portfolio-backdrop-on {
   border-color: var(--film-line);
 }
 .folio-home.portfolio-backdrop-on #main .story-stage { background-color: var(--film-panel); }
+
+/* Photo edges echo the section's accent. Keep the overlay off the images. */
+#main {--rim:#ac8bff;--sheet:#161932}
+#main :is(#experience,#about,#development-in-focus,[data-folio=assenttag],[data-pf=assenttag]) {--rim:#4bd9c8}
+#main :is(#education,#publication,[data-folio=epigraphix-ai],[data-pf=epigraphix-ai]) {--rim:#ffb774}
+#main :is(#skills,#contact,[data-folio=quietnote],[data-pf=quietnote]) {--rim:#fa89d9}
+#main :is(#certifications,#new-films,[data-folio=aegisforge-x],[data-pf=aegisforge-x]) {--rim:#79bbff}
+#main :is(.lo-cert,.lo-tool-group,.skill-example,.lo-school[data-lo-record],.lo-employer,
+          .project-card[data-pf],.plate-link,.desk-spread,.lo-paper-copy,.lo-research-method) {
+  border:1px solid color-mix(in srgb,var(--rim) 48%,#191931) !important;
+  border-radius:22px;
+  box-shadow:0 15px 42px -16px #050413b3,inset 0 1px 0 #fff1;
+  overflow:clip;
+}
+#main :is(.story-stage,.edu9-frame,.lo-campus-atlas,.work-cover,.lo-paper-image,.lower-place-print,
+          .folio-proof-image,.pf-diagram,.industry-photo-panel,.lo-portrait-print) {
+  border-radius:14px;
+  overflow:clip;
+}
+#main #about .lo-portrait-print {background:linear-gradient(140deg,#8c74ff,#69f6de);color:#101128}
+#main .lo-portrait-print img {border-radius:9px}
+#main .specialty-list {margin-bottom:24px;color:var(--film-cool)}
+#main .specialty-list li:nth-child(2) {color:#f6acf0}
+#main .specialty-list li:last-child {color:#ffbc84}
+#main :is(.desk-kicker,.desk-credits,.lo-kicker,.pf-title .pf-label,.screen-card .screen-description small) {
+  color:var(--rim);
+}
+#main :is(.folio-gallery-inner,.section-directory,.section-wrap,.reel-inner,.premiere-inner) {
+  width:min(86%,1260px);margin-inline:auto
+}
+#main #development-in-focus {padding-inline:max(7%,calc((100% - 1260px)/2))}
+#main .section-directory summary {
+  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 22px;border-radius:15px;cursor:pointer;list-style:none;
+  border:1px solid var(--film-line);font-weight:650;
+}
+.section-directory summary::-webkit-details-marker {display:none}
+.section-directory summary span {width:10px;height:10px;border:solid #c896ff;border-width:0 2px 2px 0;rotate:45deg}
+.section-directory[open] summary span {rotate:225deg}
+.section-directory nav {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));
+  border-radius:16px;margin-top:10px;padding:10px;gap:4px;
+}
+.section-directory nav a {padding:12px;border-radius:10px;font-size:.95rem}
+.section-directory nav a:hover {background:#6348b9}
+#main #project-gallery {
+  --folio-shell:#191b35;--folio-type:var(--film-copy);--folio-line:var(--film-line);
+  --folio-paper:var(--film-panel);--folio-accent:var(--rim);
+}
+#main .folio-plate-label :is(small,i) {color:var(--rim)}
+#main .folio-plate-label b {letter-spacing:-.045em;font-weight:660}
+#main .folio-plate-image {border:0;border-radius:15px}
+#main .folio-plate-label {padding-inline:10px;padding-bottom:12px}
+#main :is(.folio-edition,.folio-proof-controls) {background:#101326e8;border:1px solid #ffffff4a;border-radius:16px;padding:4px;gap:4px}
+#main :is(.filters,.lo-filters,.folio-edition,.folio-proof-controls) button {border-radius:12px}
+#main #projects .pf-title .card-links a {border-radius:50px;padding:.7em 1.15em}
+#main #projects .pf-title h3 {letter-spacing:-.05em}
+#main :is(.lo-tool-group,.lo-cert,.skill-example) {border-radius:15px}
+#main :is(.lo-tool-group,.lo-cert) {padding:clamp(15px,1.65vw,24px)}
+#main :is(.lo-tools-grid,.lo-cert-grid) {gap:14px}
+#main .lo-tool-group:nth-child(3n + 2), #main .skill-example:nth-child(2) {--rim:#79e8eb}
+#main .lo-tool-group:nth-child(3n), #main .skill-example:nth-child(3) {--rim:#d2a7ff}
+#main .lo-tool-group::before {display:none}
+#main #skills .lo-tool-group h3 {color:var(--rim)}
+#main .lo-tool-group li {padding:5px 9px;border-radius:8px}
+#main #education .lo-grade {background:#ffc583;color:#10132a;border-radius:6px}
+#main #education .lo-school-hero {border:0}
+#main .industry-thumb[aria-pressed=true] {outline-color:var(--rim)}
+@media(max-width:850px){
+  #main :is(.folio-gallery-inner,.section-directory,.section-wrap,.reel-inner,.premiere-inner) {width:92%}
+  #main #development-in-focus {padding-inline:4%}
+}
+@media(max-width:600px){
+  .section-directory nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .section-directory nav a {padding:9px 5px}
+}
+
+#main #projects .pf-title .pf-label {color:var(--rim)}
+#main #projects .folio-proof {border-radius:16px}
+#main #projects .project-card[data-pf] {border-radius:22px}
+#main #about .lo-links .lo-link, #main .lo-atlas-save,
+#main #certifications .lo-more-certs summary, #main .screen-actions a {
+  border-radius:12px;
+}
+#main #about .lo-links .lo-link:last-child {--action:var(--folio-indigo)}
+#main .lo-explore {border-radius:16px;overflow:clip}
+#main #contact .lo-contact-inner {text-shadow:0 1px 7px #070718}
+#main #contact .lo-mail {color:#9af3ef}

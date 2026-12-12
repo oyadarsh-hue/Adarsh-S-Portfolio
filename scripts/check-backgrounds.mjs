@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -297,3 +298,28 @@ for (const slug of [...clipNames, ...films]) {
   }
 }
 console.log('PASS: full masters, 4K premieres, thumbnail sheets, captions, recorded dubs and translated visual descriptions.');
+
+// The background playlist is separate from the user-operated film players.
+const catalogue = {};
+runInNewContext(readFileSync(root + 'assets/field/portfolio-clips.js', 'utf8'), {window:catalogue});
+const backgrounds = Object.values(catalogue.portfolioClips).flat();
+assert.equal(backgrounds.length, 50);
+assert.equal(new Set(backgrounds.map(clip => clip.source)).size, 50, 'Each clip needs a unique source');
+const hashes = new Set();
+for (const clip of backgrounds) {
+  assert(clip.author && clip.title && clip.source.startsWith('https://www.pexels.com/video/'));
+  const times = [];
+  for (const [path, w, h] of [[clip.hd, 1280, 720], [clip.url, 3840, 2160]]) {
+    assert(path.startsWith('assets/ambient/'), 'Use site-relative video paths');
+    const bytes = readMediaFile(path.slice('assets/ambient/'.length), 'ambient');
+    const hash = createHash('sha256').update(bytes).digest('hex');
+    assert(!hashes.has(hash), path + ' repeats a background video');
+    hashes.add(hash);
+    const moov = boxes(bytes).find(box => box.type === 'moov');
+    assert.equal(boxes(bytes, moov.start, moov.end).filter(box => box.type === 'trak').length, 1,
+      path + ' must contain only the silent video track');
+    times.push(inspectFilm(bytes, path, w, h, {minDuration: 2, maxDuration: 8.1, narrated: false}));
+  }
+  assert(Math.abs(times[0] - times[1]) < .1, clip.title + ' HD and UHD timing mismatch');
+}
+console.log('PASS: 50 distinct silent backgrounds, each with local fast-start HD and 4K versions.');

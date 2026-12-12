@@ -52,33 +52,34 @@ def scroll(page, y):
     page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
 
 
-def wait_for_ambient(page, name):
-    page.wait_for_function("""name => {
+def wait_for_ambient(page, name, topic):
+    # These desktop and mobile contexts both request the lightweight HD rendition.
+    page.wait_for_function("""([name, topic]) => {
         const backdrop = document.querySelector('body > .portfolio-backdrop');
-        const video = backdrop?.shadowRoot?.querySelector('video');
-        return backdrop?.dataset.scene === name && video?.currentSrc
-            && new URL(video.currentSrc).pathname.endsWith('/' + name + '.mp4')
-            && video.muted && video.playsInline && !video.paused && video.currentTime > 0;
-    }""", arg=name)
-
+        const video = backdrop?.shadowRoot?.querySelector('video[data-current]');
+        const clip = window.portfolioClips?.[topic]?.[backdrop?.dataset.clip];
+        return clip && backdrop.dataset.scene === name && backdrop.dataset.topic === topic
+            && video?.dataset.scene === name && video.currentSrc.endsWith('/' + clip.hd)
+            && video.videoWidth === 1280 && video.videoHeight === 720
+            && video.muted && video.playsInline && !video.controls && !video.paused
+            && video.currentTime > 0 && getComputedStyle(video).opacity === '1';
+    }""", arg=[name, topic])
 
 
 def verify_backdrop_pixels(page, test):
-    # Compare actual viewport composites beneath the text. This still fails if the
-    # correct MP4 is advancing underneath an opaque section or static photograph.
-    video = page.locator('.portfolio-backdrop video')
+    # Compare the composited text regions across a real automatic clip change.
+    # A single camera shot may have very little movement within the mobile crop.
+    video = page.locator('.portfolio-backdrop video[data-current]')
     freeze = page.add_style_tag(content='*, *::before, *::after { animation-play-state: paused !important; transition: none !important; }')
-    for selector in ('#hero-title', '.intro-line'):
-        region = page.locator(selector)
-        region.scroll_into_view_if_needed()
-        captures = []
-        for seconds in (.25, 3.4):
-            video.evaluate('''(v, seconds) => new Promise(resolve => {
-                v.pause();
-                v.addEventListener('seeked', () => requestAnimationFrame(() => requestAnimationFrame(resolve)), {once: true});
-                v.currentTime = seconds;
-            })''', seconds)
-            captures.append(base64.b64encode(region.screenshot(type='png')).decode('ascii'))
+    captures = {'#hero-title': [], '.intro-line': []}
+    for index in range(2):
+        if index:
+            video.evaluate('v => { v.currentTime = v.duration - .8 }')
+            expect(page.locator('.portfolio-backdrop')).to_have_attribute('data-clip', '1')
+            wait_for_ambient(page, 'hero', 'workspace')
+        for selector, frames in captures.items():
+            frames.append(base64.b64encode(page.locator(selector).screenshot(type='png')).decode('ascii'))
+    for selector, frames in captures.items():
         changed = page.evaluate('''async encoded => {
             const frames = await Promise.all(encoded.map(async value => {
                 const image = new Image();
@@ -96,42 +97,38 @@ def verify_backdrop_pixels(page, test):
                 if (Math.max(...delta) >= 12) count++;
             }
             return count / (frames[0].length / 4);
-        }''', captures)
+        }''', frames)
         test.check(changed >= .10, f'Moving footage is visible behind {selector} ({changed:.0%} of sampled pixels change)')
     freeze.evaluate('s=>s.remove()')
 
 
 def verify_development_photos(page, test):
-    hero_photos = page.locator(".hero-image[data-scene]")
     desk_photos = page.locator(".scene-strip img[data-desk-image]")
     scene_paths = [f"assets/field/development-v13/{key}.webp" for key in DESK_SCENES]
-    for photos, attribute in ((hero_photos, "data-scene"), (desk_photos, "data-desk-image")):
-        expect(photos).to_have_count(5)
-        test.check(photos.evaluate_all("(photos,a)=>photos.map(p=>p.getAttribute(a))", attribute) == list(DESK_SCENES),
-                   f"All five development photos have matching {attribute} keys")
-    test.check(hero_photos.evaluate_all("photos=>photos.map(p=>p.getAttribute('src') || p.dataset.src)") == scene_paths,
-               "The cover uses the five local development photographs in order")
+    expect(desk_photos).to_have_count(5)
+    test.check(desk_photos.evaluate_all("photos=>photos.map(p=>p.dataset.deskImage)") == list(DESK_SCENES),
+               "All five development photos have matching desk keys")
+    test.check(desk_photos.evaluate_all("photos=>photos.map(p=>p.getAttribute('src') || p.dataset.src)") == scene_paths,
+               "The desk uses the five local development photographs in order")
     expect(page.locator("[data-scene-index], [data-scene-step], .landscape-tabs, .scene-strip button")).to_have_count(0)
     page.evaluate("document.fonts.ready")
 
     def read_frame(key):
-        # Both layers and their captions must agree after the new photo has decoded.
+        # The exposed photograph and its caption must agree after decoding.
         handle = page.wait_for_function("""expected => {
-            const heroes = document.querySelectorAll('.hero-image[data-active="true"]');
             const strips = document.querySelectorAll('.scene-strip [data-desk-image][data-active="true"]');
             const exposed = document.querySelectorAll('.scene-strip [data-desk-image]:not([aria-hidden="true"])');
-            if (heroes.length !== 1 || strips.length !== 1 || exposed.length !== 1 || exposed[0] !== strips[0])
+            if (strips.length !== 1 || exposed.length !== 1 || exposed[0] !== strips[0])
                 return false;
-            const hero = heroes[0], strip = strips[0], caption = document.querySelector('#sceneName');
+            const strip = strips[0], caption = document.querySelector('#sceneName');
             const copy = document.querySelector('#deskDescription').textContent.trim();
-            if ((expected && hero.dataset.scene !== expected) || strip.dataset.deskImage !== hero.dataset.scene ||
-                !hero.complete || !strip.complete || !hero.naturalWidth || !strip.naturalWidth ||
-                hero.currentSrc !== strip.currentSrc || !strip.alt.trim() || !caption.textContent.trim() ||
-                !copy || copy !== hero.dataset.note ||
-                caption.textContent.trim() !== hero.dataset.label || Number(getComputedStyle(strip).opacity) < .5)
+            if ((expected && strip.dataset.deskImage !== expected) ||
+                !strip.complete || !strip.naturalWidth || !strip.alt.trim() || !caption.textContent.trim() ||
+                !copy || copy !== strip.dataset.note ||
+                caption.textContent.trim() !== strip.dataset.label || Number(getComputedStyle(strip).opacity) < .5)
                 return false;
             const panel = strip.closest('.scene-strip').getBoundingClientRect();
-            return {key: hero.dataset.scene, title: caption.textContent.trim(), copy,
+            return {key: strip.dataset.deskImage, title: caption.textContent.trim(), copy,
                 size: [panel.width, panel.height]};
         }""", arg=key, timeout=15000)
         try:
@@ -139,31 +136,28 @@ def verify_development_photos(page, test):
         finally:
             handle.dispose()
 
+    top = page.locator(".scene-strip").evaluate("e => e.getBoundingClientRect().top + scrollY")
+    scroll(page, round(top) + 1)
+    test.check(page.evaluate("""() => {
+        const hero = document.querySelector('.hero').getBoundingClientRect();
+        const strip = document.querySelector('.scene-strip [data-desk-image][data-active="true"]').getBoundingClientRect();
+        return hero.bottom <= 1 && strip.top < innerHeight && strip.bottom > 0 && strip.height > 60;
+    }"""), "The strip remains on screen after the entire hero leaves the viewport")
     first = read_frame(None)
     start = DESK_SCENES.index(first["key"])
     titles = {first["title"]}
     captions = {first["copy"]}
     for step in range(1, len(DESK_SCENES) + 1):
-        # The first transition happens on the cover. The remaining transitions happen
-        # with only the photographic strip visible, including the wrap to the starting frame.
-        if step == 2:
-            top = page.locator(".scene-strip").evaluate("e => e.getBoundingClientRect().top + scrollY")
-            scroll(page, round(top) + 1)
-            test.check(page.evaluate("""() => {
-                const hero = document.querySelector('.hero').getBoundingClientRect();
-                const strip = document.querySelector('.scene-strip [data-desk-image][data-active="true"]').getBoundingClientRect();
-                return hero.bottom <= 1 && strip.top < innerHeight && strip.bottom > 0 && strip.height > 60;
-            }"""), "The strip remains on screen after the entire hero leaves the viewport")
         frame = read_frame(DESK_SCENES[(start + step) % len(DESK_SCENES)])
         titles.add(frame["title"])
         captions.add(frame["copy"])
         test.check(all(abs(a-b) <= 1 for a,b in zip(first["size"], frame["size"])),
-                   f"{frame['key']}: both photos and captions advance together without changing the strip size")
+                   f"{frame['key']}: photo and caption advance together without changing the strip size")
     test.check(len(titles) == len(captions) == len(DESK_SCENES), "Each photograph has its own title and description")
     page.emulate_media(reduced_motion="reduce")
     frozen = read_frame(None)
     page.wait_for_timeout(5700)  # Longer than the photo's 4.8-second dwell.
-    test.check(read_frame(None) == frozen, "The operating system's reduced-motion preference freezes both surfaces")
+    test.check(read_frame(None) == frozen, "The operating system's reduced-motion preference freezes the desk")
     page.emulate_media(reduced_motion="no-preference")
     resumed = DESK_SCENES[(DESK_SCENES.index(frozen["key"]) + 1) % len(DESK_SCENES)]
     read_frame(resumed)
@@ -181,6 +175,14 @@ def verify_scroll_text(page, test, reduced=False):
     states = []
     for y in (start, finish, start):
         scroll(page, y)
+        if not reduced:
+            # The visibility observer schedules the first paint of the heading.
+            page.wait_for_function("""() => {
+                const title = document.querySelector('.archive-head .type-anchor.scroll-type');
+                const box = title.getBoundingClientRect();
+                const expected = (innerHeight - box.top) / (innerHeight + box.height);
+                return Math.abs(parseFloat(title.style.getPropertyValue('--type-progress')) - expected) < .0001;
+            }""")
         states.append(
             anchor.evaluate("""e => {
             const nodes = [...e.querySelectorAll('.word-unit')];
@@ -590,7 +592,8 @@ def check_placement(page, test):
 with run_suite("backgrounds") as (browser, test):
     with browser.new_context(viewport={"width": 1440, "height": 900}) as context:
         # Returning visitors can still have the former manual motion setting.
-        context.add_init_script("localStorage.setItem('adarsh-motion','paused')")
+        context.add_init_script("""localStorage.setItem('adarsh-motion','paused');
+            localStorage.setItem('portfolio-ambient-paused-v1','true');""")
         page = test.page(context)
         requests = []
         page.on(
@@ -598,10 +601,11 @@ with run_suite("backgrounds") as (browser, test):
             lambda req: requests.append(req.url) if urlsplit(req.url).path.endswith((".mp4", ".part")) else None,
         )
         test.visit(page)
-        wait_for_ambient(page, 'hero')
-        test.check({urlsplit(url).path for url in requests} == {urlsplit(test.base).path + 'assets/ambient/hero.mp4'},
+        wait_for_ambient(page, 'hero', 'workspace')
+        test.check({urlsplit(url).path for url in requests} == {urlsplit(test.base).path + 'assets/ambient/workspace.mp4'},
                    'Only the visible hero background streams before a foreground film is selected')
-        player = page.locator('.portfolio-backdrop video')
+        player = page.locator('.portfolio-backdrop video[data-current]')
+        expect(page.locator('.portfolio-motion-toggle, .portfolio-backdrop button')).to_have_count(0)
         expect(page.locator('.portfolio-film-viewer, .portfolio-film-dialog')).to_have_count(0)
         test.check(player.evaluate('''video => {
             const host = video.getRootNode().host;
@@ -611,22 +615,15 @@ with run_suite("backgrounds") as (browser, test):
                 && box.left <= 1 && box.top <= 1 && box.right >= innerWidth - 1 && box.bottom >= innerHeight - 1;
         }'''), 'The section video fills the viewport behind the document')
         desk = page.locator('#development-in-focus')
-        scroll(page, desk.evaluate('e => e.getBoundingClientRect().top + scrollY'))
-        wait_for_ambient(page, 'development-in-focus')
-        control = page.locator('.portfolio-motion-toggle')
-        control.click()
-        expect(control).to_have_attribute('aria-pressed', 'true')
-        expect(player).to_have_js_property('paused', True)
-        control.click()
-        wait_for_ambient(page, 'development-in-focus')
+        scroll(page, desk.evaluate('e => e.getBoundingClientRect().top + scrollY + (e.offsetHeight-innerHeight)/2'))
+        wait_for_ambient(page, 'development-in-focus', 'development')
         scroll(page, 0)
-        wait_for_ambient(page, 'hero')
-        test.check(True, 'Scrolling selects and restores the matching film, and the motion toggle pauses and resumes it')
+        wait_for_ambient(page, 'hero', 'workspace')
+        test.check(True, 'Scrolling automatically selects and restores the matching footage without a toggle')
         far_still = frame_for(page,"sslc").locator(".still-options button").first
         expect(far_still).to_be_attached()
         test.check(far_still.evaluate("b=>getComputedStyle(b).backgroundImage==='none'"),
                    "Off-screen thumbnail sheets wait until a film approaches the viewport")
-        active = page.locator('.hero-image[data-active="true"]')
         verify_development_photos(page, test)
 
         hero = page.locator(".hero")
@@ -634,23 +631,20 @@ with run_suite("backgrounds") as (browser, test):
         positions = []
         lettering = []
         role = page.locator(".hero-role")
-        first_letter = page.locator(".name-segment b").first
-        for pos in (80, 220, 80, 0):
+        name = page.locator("#hero-title")
+        backdrop = page.locator('.portfolio-backdrop')
+        for pos in (40, 125, 40, 0):
             scroll(page, pos)
             test.check(
                 hero.evaluate("e => [e.offsetTop,e.offsetHeight]") == bounds,
                 "Reversing scroll preserves hero geometry",
             )
             lettering.append((role.evaluate("e=>getComputedStyle(e).transform"),
-                              first_letter.evaluate("e=>getComputedStyle(e).translate")))
-            positions.append(
-                hero.evaluate(
-                    """e => ['--scene-shift','--scene-turn','--title-slide'].map(k=>parseFloat(getComputedStyle(e).getPropertyValue(k)))"""
-                )
-            )
+                              name.evaluate("e=>getComputedStyle(e).translate")))
+            positions.append(backdrop.evaluate("e => e.style.getPropertyValue('--scene-pan')"))
         test.check(
-            positions[0] == positions[2] and all(b > a for a, b in zip(positions[0], positions[1])),
-            "Scrolling moves and restores the background, title and angle",
+            positions[0] == positions[2] and positions[0] != positions[1],
+            "Scrolling moves and restores the video pan",
         )
         test.check(lettering[0] == lettering[2] and lettering[0][0] != lettering[1][0]
                    and lettering[0][1] != lettering[1][1], "Role and name lettering visibly track scroll and reverse")
@@ -663,10 +657,8 @@ with run_suite("backgrounds") as (browser, test):
         expect(specialties).to_have_text(role_names)
         test.check(specialties.evaluate_all("li=>li.every(e=>e.offsetHeight>0 && !e.closest('[aria-hidden=true]'))"),
                    "All three specialties remain readable and accessible together")
-        test.check(
-            active.evaluate("e=>getComputedStyle(e).transform === 'none'"),
-            "Changing the device preference freezes the hero photograph",
-        )
+        expect(backdrop.locator('video')).to_have_count(0)
+        expect(backdrop).to_have_css('background-image', re.compile(r'/assets/ambient/workspace\.webp'))
         verify_story(page,test,static=True)
         page.emulate_media(reduced_motion="no-preference")
         scroll(page, 0)
@@ -688,7 +680,7 @@ with run_suite("backgrounds") as (browser, test):
             verify_field_index(page,test)
         page.set_viewport_size({"width":1440,"height":900})
 
-        # The hero opens the original overview and starts it only after this gesture.
+        # The film link starts the original overview only after this gesture.
         page.locator("[data-play-film]").first.click()
         until_video(frame_for(page, "projects"), "!v.paused && v.currentTime > .05")
         for slug in LONG:
@@ -803,15 +795,16 @@ with run_suite("backgrounds") as (browser, test):
     with browser.new_context(viewport={"width": 430, "height": 932}, is_mobile=True, has_touch=True) as context:
         page = test.page(context)
         test.visit(page)
-        wait_for_ambient(page, 'hero')
+        wait_for_ambient(page, 'hero', 'workspace')
         verify_backdrop_pixels(page, test)
 
     with browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce") as context:
         page = test.page(context)
         ambient_requests = []
-        page.on('request', lambda req: ambient_requests.append(req.url) if '/assets/ambient/' in req.url else None)
+        page.on('request', lambda req: ambient_requests.append(req.url)
+                if '/assets/ambient/' in req.url and urlsplit(req.url).path.endswith('.mp4') else None)
         test.visit(page, "?film=journey#showreel")
-        expect(page.locator('.portfolio-backdrop video')).to_have_js_property('paused', True)
+        expect(page.locator('.portfolio-backdrop video')).to_have_count(0)
         test.check(not ambient_requests, 'Reduced motion displays the still without downloading a background film')
         journey = frame_for(page, "journey")
         test.check(
@@ -825,12 +818,7 @@ with run_suite("backgrounds") as (browser, test):
             page.evaluate("getComputedStyle(document.documentElement).scrollBehavior !== 'smooth'"),
             "System reduced motion disables smooth scrolling",
         )
-        test.check(
-            page.locator('.hero-image[data-active="true"]').evaluate(
-                "e=>getComputedStyle(e).transform === 'none'"
-            ),
-            "Reduced-motion photograph is static",
-        )
+        expect(page.locator('.portfolio-backdrop')).to_have_css('background-image', re.compile(r'\.webp'))
         verify_scroll_text(page, test, reduced=True)
         verify_field_index(page, test, reduced=True)
         verify_story(page,test,static=True)

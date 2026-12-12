@@ -1,33 +1,28 @@
 (() => {
   'use strict';
   const desk = document.getElementById('development-in-focus');
-  const hero = document.querySelector('.motion-hero');
-  if (!desk || !hero) return;
+  if (!desk) return;
 
   const caption = desk.querySelector('#sceneName');
   const note = desk.querySelector('#deskDescription');
-  const heroLabel = hero.querySelector('.hero-photo-label');
-  const frames = [...hero.querySelectorAll('.hero-image[data-scene]')].map(backdrop => ({
-    backdrop,
-    print: desk.querySelector('[data-desk-image="' + backdrop.dataset.scene + '"]')
-  }));
-  if (frames.length < 2 || frames.some(frame => !frame.print)) return;
+  const frames = [...desk.querySelectorAll('[data-desk-image]')];
+  if (frames.length < 2) return;
 
   // Measure all captions in the same grid cell. Font scaling and narrow screens
   // then reserve the longest caption's space without guessing a fixed height.
   for (const [slot, key] of [[caption.parentElement, 'label'], [note.parentElement, 'note']]) {
-    for (const { backdrop } of frames) {
+    for (const photo of frames) {
       const measure = document.createElement('span');
       measure.className = 'desk-measure';
       measure.setAttribute('aria-hidden', 'true');
-      measure.textContent = backdrop.dataset[key];
+      measure.textContent = photo.dataset[key];
       slot.append(measure);
     }
   }
 
   const dwell = 4800;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const surfaces = [hero, desk];
+  const surfaces = [desk];
   const visible = new Set();
   const failed = new Set();
   let current = 0;
@@ -41,13 +36,13 @@
   function expose(index) {
     const old = frames[current];
     const next = frames[index];
-    old.backdrop.dataset.active = old.print.dataset.active = 'false';
-    old.print.setAttribute('aria-hidden', 'true');
-    next.backdrop.dataset.active = next.print.dataset.active = 'true';
-    next.print.setAttribute('aria-hidden', 'false');
+    old.dataset.active = 'false';
+    old.setAttribute('aria-hidden', 'true');
+    next.dataset.active = 'true';
+    next.setAttribute('aria-hidden', 'false');
     current = index;
-    caption.textContent = heroLabel.textContent = next.backdrop.dataset.label;
-    note.textContent = next.backdrop.dataset.note;
+    caption.textContent = next.dataset.label;
+    note.textContent = next.dataset.note;
     if (visible.has(desk) && !reduced.matches) {
       for (const element of [caption, note]) element.animate?.(
         [{ opacity: .65, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
@@ -57,13 +52,10 @@
   }
 
   async function loadFrame(index) {
-    const { backdrop, print } = frames[index];
-    const src = backdrop.dataset.src || backdrop.getAttribute('src');
-    for (const image of [backdrop, print]) {
-      if (!image.hasAttribute('src') || (image.complete && !image.naturalWidth)) image.src = src;
-    }
+    const image = frames[index];
+    if (!image.src || (image.complete && !image.naturalWidth)) image.src = image.dataset.src;
     try {
-      await Promise.all([backdrop.decode(), print.decode()]);
+      await image.decode();
       return true;
     } catch {
       failed.add(index);

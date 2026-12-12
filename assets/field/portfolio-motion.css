@@ -21,26 +21,7 @@ body.portfolio-backdrop-on > .portfolio-backdrop {
 :root[data-theme="dark"] .portfolio-backdrop::after {
   background: linear-gradient(105deg, rgb(3 7 16 / 66%), rgb(3 7 16 / 48%) 60%, rgb(3 7 16 / 52%));
 }
-body.portfolio-backdrop-on > button.portfolio-motion-toggle {
-  position: fixed;
-  right: max(.75rem, env(safe-area-inset-right));
-  bottom: max(.75rem, env(safe-area-inset-bottom));
-  z-index: 9;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid #e2e9e7 !important;
-  border-radius: 50%;
-  color: white !important;
-  background: #234b50 !important;
-  box-shadow: 0 2px 8px #0d121b80;
-  cursor: pointer;
-}
-.portfolio-motion-toggle svg { width: 18px; height: 18px; fill: currentColor; }
-.portfolio-motion-toggle:focus-visible { outline-offset: 3px; }
 @media print {
   body.portfolio-backdrop-on { background: white; }
-  .portfolio-backdrop, .portfolio-motion-toggle { display: none !important; }
+  .portfolio-backdrop { display: none !important; }
 }

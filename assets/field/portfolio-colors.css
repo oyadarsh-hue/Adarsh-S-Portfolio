@@ -1,21 +1,19 @@
-/* Six print-ink colors tie actions and photographic mounts to the portfolio. */
+/* Six accent colors tie actions and photographic mounts to the portfolio. */
 :root {
-  --folio-indigo: #5141a6;
-  --folio-teal: #08675f;
-  --folio-berry: #9c315d;
-  --folio-copper: #934419;
-  --folio-blue: #195b9b;
-  --folio-plum: #75438d;
-  --action-paper: #fffaf3;
-  --action-ink: #211d2a;
+  --folio-indigo: #7440e0;
+  --folio-teal: #00796f;
+  --folio-berry: #be2170;
+  --folio-copper: #b5440e;
+  --folio-blue: #215ed8;
+  --folio-plum: #9b31c3;
+  --action-paper: #f3f5ff;
+  --action-ink: #0d0e24;
   --mount: var(--folio-indigo);
-  --mount-strength: 100%;
 }
 
 :root[data-theme="dark"] {
-  --action-paper: #24212b;
-  --action-ink: #fffaf4;
-  --mount-strength: 60%;
+  --action-paper: #12152e;
+  --action-ink: #f8faff;
 }
 
 /* Siblings get different inks. Repeated actions keep a recognizable color. */
@@ -26,44 +24,37 @@
 :where(a, button):nth-child(6n + 5) { --action: var(--folio-blue); }
 :where(a, button):nth-child(6n) { --action: var(--folio-plum); }
 
-:is(a[download], .hero-cv, .download, #saveText, #sourceWav) { --action: var(--folio-teal); }
+:is(a[download], .download, #saveText, #sourceWav) { --action: var(--folio-teal); }
 :is(.mast-contact, a[href^="mailto:"], #speak) { --action: var(--folio-berry); }
-:is(.watch-new, .cinema-index-link, .archive-shortcut, #render) { --action: var(--folio-copper); }
+:is(.cinema-index-link, .archive-shortcut, #render) { --action: var(--folio-copper); }
 :is(.theme-toggle, #themeButton, #theme, #translate) { --action: var(--folio-plum); }
 :is(.menu-button, a[href*="linkedin.com"], #transcribe) { --action: var(--folio-blue); }
 :is(.campus-dismiss, #cancel, #clearProjects) { --action: var(--folio-berry); }
 
-/* The navigation keeps its light footprint while carrying the action colors. */
-.nav#nav > a:not(.menu-photo)::after {
-  background: color-mix(in srgb, var(--action) 75%, var(--action-ink));
-  transform: scaleX(.30);
-}
-.nav#nav > a:not(.menu-photo):is(:hover, :focus-visible, [aria-current])::after {
-  transform: scaleX(1);
-}
 :is(.industry-thumb, [data-frame-time]) {
   border-color: color-mix(in srgb, var(--action) 70%, var(--action-paper)) !important;
 }
 
 /* Only text controls take a fill. Frame-seek buttons keep their photographs. */
 :is(
-  button:not(.industry-thumb, [data-frame-time]), .mast-contact, .hero-links > a,
-  .hero-shortcuts > a, .desk-start, .cinema-index-link, .archive-shortcut,
+  button:not(.industry-thumb, [data-frame-time], :where(#themeToggle, #menuButton)),
+  .cinema-index-link, .archive-shortcut,
   .screen-actions > a, .card-links > a, .pf-evidence-link, .lo-links > .lo-link,
   .lo-atlas-save, .campus-view-actions > a, .studio-top nav > a, .download,
   .v8-cover-actions > a, .actions > .button, .tool-actions > a,
   .summary-actions > a, .summary-explore > a, .proof-links > a,
   .evidence-links > a, .return-home, .lo-more-certs > summary
 ) {
-  --action-fill: color-mix(in srgb, var(--action) 13%, var(--action-paper));
+  --action-fill: color-mix(in srgb, var(--action) 20%, var(--action-paper));
+  border-radius: 12px;
   --action-text: var(--action-ink);
   /* Earlier homepage and case editions set these properties with ID selectors. */
-  background-color: var(--action-fill) !important;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--action-fill) 94%, white), var(--action-fill)) !important;
   color: var(--action-text) !important;
   border-color: color-mix(in srgb, var(--action) 72%, var(--action-ink)) !important;
 }
 
-:is(.hero-shortcuts > a, .card-links > a, .pf-evidence-link, .proof-links > a, .evidence-links > a) {
+:is(.card-links > a, .pf-evidence-link, .proof-links > a, .evidence-links > a) {
   padding: .38em .65em;
   border: 1px solid;
   border-radius: .3rem;
@@ -73,7 +64,7 @@
 
 /* Solid ink indicates primary actions and the currently selected option. */
 :is(
-  .mast-contact, .coral-btn, .hero-cv, .watch-new, .desk-start, .return-home,
+  .return-home, .proof-links > a, .card-links > a, .v8-cover-actions > a, .lo-links > a, .screen-actions > a, .pf-evidence-link,
   .button.primary, .tool-actions .primary, .summary-primary, .actions .primary,
   .download, .lo-atlas-save, .lo-more-certs > summary,
   button[aria-pressed="true"], button[aria-selected="true"],
@@ -95,7 +86,7 @@ button:disabled {
 }
 
 @media (hover: hover) {
-  :is(button:enabled, .hero-links > a, .mast-contact, .hero-shortcuts > a,
+  :is(button:enabled,
       .summary-actions > a, .v8-cover-actions > a, .tool-actions > a,
       .screen-actions > a, .card-links > a, .actions > .button):hover {
     text-decoration: underline;
@@ -117,16 +108,34 @@ button:disabled {
 :is(#showreel, [data-pf="deciphera"], [data-project="deciphera"]) { --mount: var(--folio-plum); }
 
 :is(
-  .hero-portrait, .desk-spread, .plate-link, .folio-journal-print, .screen-card,
+  .desk-spread, .plate-link, .folio-journal-print, .screen-card,
   .project-card[data-pf], .lo-portrait-print, .lo-film-print, .industry-photo-panel,
   .lo-tool-group, .skill-example, .lo-school, .lo-cert, .case-plate, .pf-case-frame,
   .studio-monitor, .studio-page .panel, .summary-photo-frame, .role-card,
   .tool-intro-note, .tool-section, .lost-cover
 ) {
-  border-color: color-mix(in srgb, var(--mount) 62%, #bcab9e) !important;
-  border-inline-start: 3px solid color-mix(in srgb, var(--mount) var(--mount-strength), white) !important;
+  border: 1px solid color-mix(in srgb, var(--mount) 65%, #c9bdff) !important;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px #05052338, 0 0 15px color-mix(in srgb, var(--mount) 15%, transparent);
 }
 
 @media (forced-colors: active) {
   :is(a, button, select, input, summary):focus-visible { outline-color: Highlight !important; }
 }
+
+/* Playback controls and image selectors share a dark surround. */
+:root body figure.screen-card[data-clip] {
+  --film-paper:#1b203c;
+  --film-ink:#f7f7ff;
+  --film-secondary:#d6dcf5;
+  --film-rule:#474c6f;
+  --film-deck:#11142c;
+  --film-key:#292f51;
+  --film-inset:#0a0c20;
+  --film-keyline:#61688e;
+  border-radius:16px;
+  border:1px solid color-mix(in srgb,var(--film-accent) 50%,#121329) !important;
+  box-shadow:0 18px 44px -20px #040517ce;
+}
+:root body figure.screen-card[data-clip] > video {border-radius:12px 12px 0 0}
+:root body .screen-card [data-frame-time] {border-radius:7px}

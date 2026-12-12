@@ -2,15 +2,31 @@
 
 ## Current visual design
 
-Adarsh’s portrait opens against a real software-development photograph. The opening and the full-size image feature share a sequence of five credited photographs covering a development workspace, code review, JavaScript, server operations and hardware testing. While either area is visible the photographs and captions advance automatically. The sequence holds when the page is hidden or outside the viewport. Device Reduce Motion keeps a still image. The photography credits link to the photographers and their original publications.
+The opening pairs a studio-style AI adaptation of Adarsh’s headshot with software-development footage. The original JPEG remains in About and the recruiter overview. The new photo shortcuts lead to Projects, Internships, Education and Skills. The gallery below still rotates the five credited development photos.
 
-A photographic directory connects working software, a real campus, an internship and the published paper to their sections. The skills section links tools to three project workflows. Each project case opens with frames from its actual project film. The three employer albums and the four-campus print are also available. The header switches between light and dark themes.
+The portfolio serves **50 silent video backgrounds** from this repository. Ten topics each have five distinct clips. The footage illustrates the work, skills and settings. It does not document Adarsh’s actual classes or employers. The named schools and internship albums keep their own photographs.
+
+- `assets/field/portfolio-clips.js` lists each creator, original [Pexels](https://www.pexels.com/license/) source and local video paths. The workspace poster and the four shortcut images are frame grabs from these sources.
+- `assets/field/portfolio-scenes.js` assigns playlists, backup loops and still images to sections and pages. `portfolio-motion.js` loads one active clip, briefly overlapping the next for a crossfade. Backgrounds have no playback buttons.
+- The clips are up to eight seconds long and encoded as H.264 at 24 fps. They retain their original 3840 × 2160 resolution in `assets/ambient/uhd/`. The player selects UHD at 1920 physical pixels or wider, with 1280 × 720 files for smaller displays, narrow viewports, slow connections or UHD playback failures.
+- Backgrounds pause while a film or narration plays and while the tab is hidden. Reduced motion and data saving select still posters. No external video host or player library is required.
+- The cover layout lives in `assets/field/cover.css`. The shared button and frame palette is in `portfolio-colors.css`, with page-specific styles in `portfolio-backdrop-home.css` and `portfolio-backdrop-pages.css`.
 
 The 21 independent film players each offer three selectable stills from their footage. The two premieres, thirteen topic films, two long documentaries and four archive reels have HD and 3840 × 2160 versions. The case studies use the same film and frame controls.
 
 Audio Studio and the film panels share language and recording selection. The panels distinguish translated wording, the voice and its region, show both the English and selected scripts, and can open Audio Studio for exports. Where available, packaged narration plays directly. Translation of uploaded recordings, transcription and additional synthesized voices depend on the language and browser. The description and narration credits are in the audio asset folders, and `ICON-LICENSES.txt` identifies the contact icons.
 
 A personal portfolio for Adarsh S. Static HTML, CSS and JavaScript, compatible with GitHub Pages at **https://oyadarsh-hue.github.io/Adarsh-S-Portfolio/**.
+
+### Photography and footage credits
+
+The new video files and stills in `assets/ambient/` are used under the [Pexels License](https://www.pexels.com/license/). The MIT license for the site code does not apply to the stock footage. The original publications and authors for all 50 clips are in [the playlist](assets/field/portfolio-clips.js). The following clips also supply still frames.
+
+- **Workspace** — [Modern Workspace with Coding and Note-taking](https://www.pexels.com/video/modern-workspace-with-coding-and-note-taking-34160315/) by Jakub Zerdzicki
+- **Projects** — [Modern Desktop Coding Setup with Neon Glow](https://www.pexels.com/video/modern-desktop-coding-setup-with-neon-glow-34279721/) by Jakub Zerdzicki
+- **Internships** — [People Checking Out the Programming in a Computer](https://www.pexels.com/video/people-checking-out-the-programming-in-a-computer-8632606/) by Kampus Production
+- **Education** — [Modern Library Interior with Glass Elevator](https://www.pexels.com/video/modern-library-interior-with-glass-elevator-34345704/) by Atif Dar
+- **Skills** — [Vibrant Abstract Fiber Optic Lights Display](https://www.pexels.com/video/vibrant-abstract-fiber-optic-lights-display-33717724/) by Pachon in Motion
 
 ## Included
 
@@ -42,6 +58,7 @@ Optional structural verification, using Node.js:
 
 ```sh
 node scripts/check-site.mjs
+node scripts/check-backgrounds.mjs
 node scripts/check-recruiter.mjs
 node scripts/check-tools.mjs
 node --check assets/field/home.js
@@ -78,9 +95,9 @@ The initial theme follows the system appearance. The chosen theme is saved local
 
 The supplied portrait is centered, gently animated and displayed in full color, with no grayscale filter. The original JPEG is preserved. Project diagrams are original conceptual illustrations, not application screenshots.
 
-## Interactive color edition
+## Earlier design notes
 
-The white-first design uses distinct blue, coral, violet and green accents. On desktop, drag the floating hero labels. Keyboard users can focus a label and use arrow keys; Escape restores its position. On touch devices, drag a label with a finger; the rest of the page retains natural scrolling. The pause control and system reduced-motion setting disable animation and movement. Theme preference uses a new storage key so the previous dark default does not override this revision.
+The following sections document prior revisions. See **Current visual design** for active styling and playback behavior.
 
 ## Repeating body-text motion
 

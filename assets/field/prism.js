@@ -1,27 +1,17 @@
 (() => {
-  const hero = document.querySelector('.motion-hero');
-  if (!hero) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const panels = [...document.querySelectorAll('.lo-profile-panorama,.lo-skills-panorama,.lo-cert-heading,.project-plates,.folio-shortcuts,#contact')];
+  const panels = [...document.querySelectorAll('.lo-profile-panorama,.lo-skills-panorama,.lo-cert-heading,.project-plates,#contact')];
   const activePanels = new Set();
   const clamp = value => Math.max(0,Math.min(1,value));
   let queued = false;
   function paint() {
     queued = false;
     if (reduced.matches) return;
-    const y = window.scrollY;
     const viewport = document.documentElement.clientHeight;
-    if (y < hero.offsetHeight + 100) {
-      hero.style.setProperty('--hero-scrub',clamp(y / Math.max(250,hero.offsetHeight*.8)).toFixed(4));
-    }
     for (const panel of activePanels) {
       const rect = panel.getBoundingClientRect();
       const progress = clamp((viewport - rect.top) / (viewport + rect.height));
       const shift = .5 - progress;
-      if (panel.classList.contains('folio-shortcuts')) {
-        panel.style.setProperty('--folio-contents-pos',progress.toFixed(3));
-        continue;
-      }
       if (panel.classList.contains('project-plates')) {
         panel.style.setProperty('--fan',(1-clamp((viewport-rect.top)/Math.max(180, viewport*.53))).toFixed(3));
       }
