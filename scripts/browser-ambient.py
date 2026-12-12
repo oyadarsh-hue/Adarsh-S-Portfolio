@@ -12,6 +12,8 @@ PROJECTS = {
     'aegisforge-x': 'security',
     'deciphera': 'projects',
 }
+DEMOS_PER_PROJECT = 7
+HERO_COUNT = len(PROJECTS) * DEMOS_PER_PROJECT
 
 
 def playing(page, topic, index=None, *, scene=None, project=None, quality='hd', timeout=9000):
@@ -22,35 +24,41 @@ def playing(page, topic, index=None, *, scene=None, project=None, quality='hd', 
         const v = host?.shadowRoot.querySelector('video[data-current]');
         if (!v || !v.muted || !v.playsInline || v.controls || v.paused || !v.currentTime) return false;
         const data = v.dataset;
-        if (['scene','topic','clip','project','demo','title'].some(k => host.dataset[k] !== data[k]) ||
+        if (['scene','topic','clip','project','demo','title','total','realistic'].some(k => host.dataset[k] !== data[k]) ||
             data.topic !== topic || (scene && data.scene !== scene) ||
             (index !== null && data.clip !== String(index))) return false;
         if (index === 'fallback') return !data.project && !data.demo &&
             v.currentSrc.endsWith('/' + portfolioScenes.pages[scene].src);
         const overview = ['hero','work-index','project-gallery','projects'].includes(data.scene);
         if (overview || project) {
-            const demo = overview ? Math.floor(Number(data.clip) / 5) : data.clip;
+            const groups = Object.values(window.portfolioDemos);
+            const demo = overview ? Math.floor(Number(data.clip) / groups.length) : data.clip;
+            const total = overview ? groups.flat().length : window.portfolioDemos[project].length;
             const [width, height] = quality === 'url' ? [3840,2160] : [1280,720];
             if (!data.project || (project && data.project !== project) || data.demo !== String(demo) ||
-                v.videoWidth !== width || v.videoHeight !== height) return false;
-        } else if (data.project || data.demo) return false;
+                data.total !== String(total) || v.videoWidth !== width || v.videoHeight !== height) return false;
+        } else if (data.project || data.demo || data.realistic) return false;
         const clip = data.project ? window.portfolioDemos[data.project]?.[data.demo]
                                   : window.portfolioClips[topic]?.[data.clip];
-        return clip && data.title === clip.title && v.currentSrc.endsWith('/' + clip[quality]);
+        return clip && data.title === clip.title && data.realistic === (clip.realistic ? 'true' : undefined)
+            && v.currentSrc.endsWith('/' + clip[quality]);
     }""", arg=[topic, index, scene, project, quality], timeout=timeout)
 
 
 def verify_demos(demos, test):
-    test.check(set(demos) == set(PROJECTS) and all(len(group) == 3 for group in demos.values()),
-               'Every project has three demonstrations')
+    test.check(set(demos) == set(PROJECTS) and all(len(group) == DEMOS_PER_PROJECT for group in demos.values()),
+               'Every project has seven demonstrations')
+    test.check(all(bool(clip.get('realistic')) == (step < 4)
+                   for group in demos.values() for step, clip in enumerate(group)),
+               'Each project opens with four new 3D scenes before its three original demonstrations')
     paths = [clip[key] for group in demos.values() for clip in group for key in ('hd', 'url')]
-    test.check(len(set(paths)) == 30 and all(p.startswith('assets/workflows/') for p in paths),
-               'All fifteen project clips have separate local HD and UHD paths')
+    test.check(len(set(paths)) == HERO_COUNT * 2 and all(p.startswith('assets/workflows/') for p in paths),
+               'All project clips have separate local HD and UHD paths')
     digests = set()
     for path in paths:
         with (ROOT / path).open('rb') as stream:
             digests.add(hashlib.file_digest(stream, 'sha256').digest())
-    test.check(len(digests) == 30, 'All thirty local demonstration files have distinct contents')
+    test.check(len(digests) == len(paths), 'All local demonstration files have distinct contents')
 
 
 def verify_hero(page, test, requests, demos):
@@ -59,18 +67,18 @@ def verify_hero(page, test, requests, demos):
     # Observe two automatic changes without a gesture, then seek near the
     # end of each remaining demonstration to verify the entire sequence.
     projects = list(PROJECTS)
-    for index in (*range(1, 15), 0):
+    for index in (*range(1, HERO_COUNT), 0):
         if index not in (1, 2):
-            current.evaluate('v => { v.currentTime = v.duration - .8 }')
+            current.evaluate('v => { v.currentTime = v.duration - .15 }')
         project = projects[index % len(projects)]
         playing(page, 'workspace', index, scene='hero', project=project)
-        if index in (1, 2, 0):
+        if index in (1, 2, 4 * len(projects), HERO_COUNT - 1, 0):
             expect(page.locator('.demo-monitor canvas')).to_be_visible()
-            expect(page.locator('.demo-monitor .demo-step')).to_have_text(f'{index + 1:02d}/15')
+            expect(page.locator('.demo-monitor .demo-step')).to_have_text(f'{index + 1:02d}/{HERO_COUNT}')
     expect(host.locator('video')).to_have_count(1)
     expected = {test.base + clip['hd'] for group in demos.values() for clip in group}
     test.check(set(requests) == expected,
-               'The hero rotates through five projects per round, plays only the fifteen demos and wraps')
+               'The hero rotates through five projects per round, plays only the 35 demos and wraps')
 
 
 def verify_overviews(page, test):
@@ -87,14 +95,19 @@ def verify_overviews(page, test):
 def verify_project(page, test, slug, *, detail=False):
     scene = f'projects/{slug}.html' if detail else 'project-' + slug
     stage = page.locator('body' if detail else '#' + scene)
-    for index in (0, 1, 2, 1, 0):
-        # Centre the player's focus line within each third of the card or page.
-        stage.evaluate("""(element, index) => {
+    forward = range(DEMOS_PER_PROJECT)
+    for index in (*forward, *reversed(forward[:-1])):
+        # Centre the player's focus line within each clip's scroll band.
+        stage.evaluate("""(element, progress) => {
             const box = element.getBoundingClientRect();
-            const top = scrollY + box.top + box.height * (index + .5) / 3 - innerHeight * .48;
+            const top = scrollY + box.top + box.height * progress - innerHeight * .48;
             scrollTo({top, behavior:'instant'});
-        }""", index)
+        }""", (index + .5) / DEMOS_PER_PROJECT)
         playing(page, PROJECTS[slug], index, scene=scene, project=slug, timeout=3500)
+        if index == 0 and not detail:
+            expect(stage.locator('.demo-step')).to_have_text(f'01 / {DEMOS_PER_PROJECT:02d}')
+            expect(stage.locator('.demo-segments i')).to_have_count(DEMOS_PER_PROJECT)
+            expect(stage.locator('.demo-segments i[data-active]')).to_have_count(1)
     expect(page.locator('.portfolio-motion-toggle, .portfolio-backdrop button')).to_have_count(0)
     test.check(True, f'{scene}: scrolling selects each demo in both directions without playback controls')
     if detail or slug == 'assenttag':

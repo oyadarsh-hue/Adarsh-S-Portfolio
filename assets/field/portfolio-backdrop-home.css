@@ -239,6 +239,26 @@ body.folio-home.portfolio-backdrop-on {
 #main .lo-explore {border-radius:16px;overflow:clip}
 #main #contact .lo-contact-inner {text-shadow:var(--film-halo)}
 #main #contact .lo-mail {color:var(--film-cool)}
+/* Local backing for small type lets the footage retain contrast elsewhere. */
+[data-theme="light"] .folio-home.portfolio-backdrop-on #main :is(
+  .industry-intro-copy, .lo-education-overview > .lo-head > .lo-text,
+  .lo-about-copy, .lo-contact-inner
+) {
+  background: #f8f9ffaf !important;
+  box-shadow: 0 0 0 clamp(8px,1.1vw,16px) #f8f9ffaf;
+  border-radius: 8px;
+}
+[data-theme="light"] .folio-home.portfolio-backdrop-on #main .cinema-work-cover .section-head {
+  background: linear-gradient(24deg,#f6f7ffeb,#f6f7ff9e 22%,transparent 53%);
+}
+@media (max-width: 700px) {
+  [data-theme="light"] .folio-home.portfolio-backdrop-on #main .cinema-work-cover .section-head {
+    background: linear-gradient(0deg,#f6f7ff70,#f6f7ffcd 44%,#f6f7ff9c 54%,transparent 86%);
+  }
+}
+[data-theme="light"] .folio-home.portfolio-backdrop-on #main .cinema-work-cover > .window-photo {
+  opacity:0 !important;
+}
 
 /* Keep lettering on the page distinct from credits printed directly over photographs. */
 #main :is(#education,#skills,#certifications,#about,#contact,#publication) {

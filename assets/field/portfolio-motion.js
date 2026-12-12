@@ -21,11 +21,11 @@
   }
   if (!stages.length) return;
 
-  // Alternate projects before moving to their second and third demonstrations.
+  // Show one shot from each project before advancing to its next demonstration.
   // Project views never fall back to stock footage, even on a failed download.
-  const projects = ['assenttag', 'epigraphix-ai', 'quietnote', 'aegisforge-x', 'deciphera'];
   const overviews = ['hero', 'work-index', 'project-gallery', 'projects'];
   const demos = window.portfolioDemos || {};
+  const projects = Object.keys(demos);
   const caseProject = document.querySelector('main[data-project]')?.dataset.project;
   function demonstrations(project) {
     return (demos[project] || []).map((clip, demo) => ({...clip, project, demo}));
@@ -54,8 +54,9 @@
     video {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;
       opacity:0;transition:opacity 800ms ease,transform 240ms cubic-bezier(.2,.7,.3,1);
       transform:translate3d(0,var(--scene-pan,0%),0) scale(var(--scene-zoom,1.08))}
-    /* Keep the step caption inside the preview, away from the page copy. */
-    video[data-project] {height:140%;top:-20%;filter:saturate(1.3) blur(2px)}
+    /* Only the older diagrams carry embedded captions below their artwork.
+       Studio scenes keep the standard viewport cover and their original colors. */
+    video[data-project]:not([data-realistic]) {height:140%;top:-20%}
     video[data-current],video[data-outgoing] {opacity:1}
     @media(prefers-reduced-motion:reduce) {video {transition:none}}
   `;
@@ -63,6 +64,7 @@
   body.prepend(layer);
   body.classList.add('portfolio-backdrop-on');
 
+  const clipFields = ['clip', 'title', 'project', 'demo', 'total', 'realistic'];
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const connection = navigator.connection;
   // Only crossing a scroll band changes the requested slot. Idle rotation can
@@ -139,7 +141,7 @@
       release(current);
       current = null;
       layer.removeAttribute('data-ready');
-      for (const key of ['clip', 'title', 'project', 'demo']) delete layer.dataset[key];
+      for (const key of clipFields) delete layer.dataset[key];
     }
   }
   function advance() {
@@ -152,7 +154,10 @@
     if (!rotation && active.clips.length > 1) {
       // Wall time remains reliable even during stalls, loops and missed timeupdates.
       const interval = current.dataset.project ? 5000 : current.dataset.clip === 'fallback' ? 2200 : 4200;
-      rotation = setTimeout(advance, interval);
+      rotation = setTimeout(() => {
+        rotation = 0;
+        advance();
+      }, interval);
     }
   }
 
@@ -178,6 +183,8 @@
     video.dataset.topic = topic;
     video.dataset.slot = index;
     video.dataset.clip = clip ? index : 'fallback';
+    video.dataset.total = stage.clips.length;
+    if (clip?.realistic) video.dataset.realistic = 'true';
     video.dataset.title = clip ? clip.title : stage.scene.title;
     if (clip?.project) {
       video.dataset.project = clip.project;
@@ -223,7 +230,7 @@
       incoming = null;
       video.setAttribute('data-current', '');
       layer.setAttribute('data-ready', '');
-      for (const key of ['clip', 'title', 'project', 'demo']) {
+      for (const key of clipFields) {
         if (key in video.dataset) layer.dataset[key] = video.dataset[key];
         else delete layer.dataset[key];
       }
@@ -295,17 +302,17 @@
     const position = hero ? window.scrollY / Math.max(innerHeight * .5, bounds.bottom + window.scrollY - focus)
                           : (focus - bounds.top) / bounds.height;
     const progress = Math.min(1, Math.max(0, position));
-    const count = best.project ? best.clips.length :
-      Math.min(best.clips.length, Math.ceil(bounds.height / (innerHeight * .75)));
-    // Leave room for small scrolls in the opening. Longer pages divide into
-    // viewport-sized bands and project cards always use one third per shot.
-    const heroStep = Math.max(150, (bounds.bottom + window.scrollY - focus) / 3);
-    const nextBand = hero ? Math.min(2, Math.floor(Math.max(0, window.scrollY) / heroStep))
+    // A project card or page has a scroll band per clip. In the opening,
+    // keep bands at least 150px apart so a small scroll only moves the camera.
+    const length = best.clips.length;
+    const count = best.project ? length : Math.min(length, Math.ceil(bounds.height / (innerHeight * .75)));
+    const nextBand = hero ? Math.max(0, Math.min(length - 1, Math.floor(window.scrollY / 150)))
                           : Math.max(0, Math.min(count - 1, Math.floor(progress * count)));
     if (best !== active || nextBand !== band) select(best, nextBand);
     if (foreground || staticPreference()) return;
-    const pan = hero ? -9 * progress : 6 - 15 * progress;
-    const zoom = hero ? 1.08 + .12 * progress : 1.14 + .07 * progress;
+    const strength = best.demoOnly ? .62 : 1;
+    const pan = (hero ? -9 * progress : 6 - 15 * progress) * strength;
+    const zoom = 1 + (hero ? .08 + .12 * progress : .14 + .07 * progress) * strength;
     layer.style.setProperty('--scene-pan', pan.toFixed(3) + '%');
     layer.style.setProperty('--scene-zoom', zoom.toFixed(4));
   }

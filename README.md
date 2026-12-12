@@ -6,17 +6,17 @@ The opening pairs a studio-style AI adaptation of Adarsh’s headshot with origi
 
 The header switch selects a bright daylight theme or a deep navy night theme. Both follow the system setting until a visitor chooses a theme. The site remembers that choice across pages in local storage. The AS logo in `assets/field/mark.svg` scales to any resolution.
 
-The introduction and project sections play **15 original animations** from `assets/workflows/`. These are illustrations of the documented workflows. All geometry, type, sample manuscript textures and animation were rendered specifically for the portfolio. No existing project video or stock footage supplies frames for these animations.
+The introduction and project sections play **35 original videos** from `assets/workflows/`. Each project opens with four new 3D studio scenes (files 4–7), followed by three animated diagrams (files 1–3). The scenes show simulated interfaces with sample data, including fictional faces for AssentTag. They combine 4K screen graphics with 1920 × 1080 rendered workspaces. Light mode concentrates the tint behind the text so the surroundings retain their color.
 
-| Project | First clip | Second clip | Third clip |
-| --- | --- | --- | --- |
-| AssentTag | Compare 3D facial landmarks | Match the uploader | Mask the other faces, following the academic design |
-| EpigraphiX-AI | Find Malayalam lines on a simulated palm leaf | Illustrate adaptive thresholding | Inspect individual glyphs |
-| QuietNote | Create a single-use share | Race two readers | Allow one conditional database update |
-| AegisForge-X | Mask comments in sample code | Preserve the source line | Fingerprint the sample with SHA-256 |
-| Deciphera | Simulate a transfer | Track its state | Explain the event to three audiences |
+| Project | Studio sequence | Animated diagrams |
+| --- | --- | --- |
+| AssentTag | Detect faces, compare identities, request consent and apply masks | Facial landmarks, uploader matching and privacy masking |
+| EpigraphiX-AI | Inspect a palm leaf, separate strokes, isolate glyphs and review characters | Malayalam lines, adaptive thresholding and glyph segmentation |
+| QuietNote | Compose a note, set access rules, claim a link and revoke a share | Single-use links, concurrent readers and atomic updates |
+| AegisForge-X | Review files, inspect source, trace a proof and export evidence | Comment masking, source coordinates and a SHA-256 fingerprint |
+| Deciphera | Set an amount, follow a round, test an oracle and compare narratives | Simulated transfers, state changes and explanations for three audiences |
 
-The homepage cycles through all five projects before starting the next step of each. The counter beside the portrait identifies the current clip. Each card and case study plays only its own three clips. Scrolling between thirds of a project selects its steps in either direction. When scrolling stops, the playlist keeps advancing. The inline frames use the same video decoder as the background. Each silent clip lasts 4.5 seconds at 24 fps and ships as both 3840 × 2160 and 1280 × 720 H.264. `assets/field/portfolio-demos.js` defines the playlists. If a video fails, the player retries in HD and then skips to the next animation.
+The homepage cycles through all five projects before starting the next step of each. The counter beside the portrait identifies the current clip. Each card and case study plays only its own seven clips. Scrolling through a project selects its steps in either direction. When scrolling stops, the playlist keeps advancing. The inline frames use the same video decoder as the background. Each silent clip lasts 4.5 seconds at 24 fps and ships as both 3840 × 2160 and 1280 × 720 H.264. `assets/field/portfolio-demos.js` defines the playlists. If a video fails, the player retries in HD and then skips to the next animation.
 
 Other sections use a collection of 50 silent background clips across ten topics. The footage illustrates the work, skills and settings. It does not document Adarsh’s actual classes or employers. The named schools and internship albums keep their own photographs.
 

@@ -306,8 +306,26 @@ const backgrounds = Object.values(catalogue.portfolioClips).flat();
 assert.equal(backgrounds.length, 50);
 assert.equal(new Set(backgrounds.map(clip => clip.source)).size, 50, 'Each clip needs a unique source');
 runInNewContext(readFileSync(root + 'assets/field/portfolio-demos.js', 'utf8'), {window:catalogue});
-const groups = Object.values(catalogue.portfolioDemos);
-assert(groups.length === 5 && groups.every(clips => clips.length === 3));
+const demos = catalogue.portfolioDemos;
+const projects = [...home.matchAll(/<article\b[^>]*\bdata-pf="([^"]+)"/g)].map(match => match[1]);
+assert.equal(projects.length, 5);
+assert.deepEqual(Object.keys(demos).sort(), projects.sort(), 'Each project needs its own demonstration playlist');
+for (const [slug, clips] of Object.entries(demos)) {
+  assert.equal(clips.length, 7, slug + ' needs four new scenes and three original demonstrations');
+  for (const [index, clip] of clips.entries()) {
+    const number = index < 4 ? index + 4 : index - 3;
+    const file = slug + '-' + number + '.mp4';
+    assert(clip.title?.trim(), file + ' is missing a title');
+    assert.equal(clip.realistic ?? false, index < 4, file + ' has the wrong scene type');
+    assert.equal(clip.hd, 'assets/workflows/' + file);
+    assert.equal(clip.url, 'assets/workflows/uhd/' + file);
+  }
+}
+runInNewContext(readFileSync(root + 'assets/field/portfolio-scenes.js', 'utf8'), {window:catalogue});
+const heroPoster = catalogue.portfolioScenes.home.hero.poster;
+assert.equal(heroPoster, 'assets/workflows/assenttag-studio.webp');
+const [posterWidth, posterHeight] = dimensions(readFileSync(root + heroPoster));
+assert(posterWidth >= 960 && posterHeight >= 540, 'The reduced-motion hero needs a full-size studio still');
 const hashes = new Set();
 for (const clip of backgrounds) {
   assert(clip.author && clip.title && clip.source.startsWith('https://www.pexels.com/video/'));
@@ -330,5 +348,5 @@ function checkBackground(clip, directory, minDuration, maxDuration) {
   assert(Math.abs(times[0] - times[1]) < .1, clip.title + ' HD and UHD timing mismatch');
 }
 for (const clip of backgrounds) checkBackground(clip, 'ambient', 2, 8.1);
-for (const clip of groups.flat()) checkBackground(clip, 'workflows', 4.49, 4.51);
-console.log('PASS: 15 original project demonstrations and 50 stock clips, each with silent fast-start HD and 4K versions.');
+for (const clip of Object.values(demos).flat()) checkBackground(clip, 'workflows', 4.49, 4.51);
+console.log('PASS: 35 project demonstrations including 20 new 3D scenes and 50 stock clips, each in silent fast-start HD and 4K.');

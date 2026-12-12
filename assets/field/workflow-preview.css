@@ -68,17 +68,21 @@
     font: 600 .74rem/1.3 "IBM Plex Mono", monospace;
   }
   .workflow-caption .demo-title { overflow-wrap: anywhere; }
-  .workflow-caption .demo-segments { display: flex; gap: 4px; margin-left: auto; }
+  .workflow-caption .demo-segments {
+    display: flex;
+    gap: clamp(2px, .25vw, 4px);
+    margin-left: auto;
+    flex: 0 1 clamp(70px, 9vw, 114px);
+    min-width: 54px;
+  }
   .demo-segments i {
-    width: clamp(10px, 1.3vw, 20px);
+    flex: 1;
     height: 4px;
     background: currentColor;
     opacity: .2;
     border-radius: 5px;
   }
-  .workflow-caption[data-step="1"] i:first-child,
-  .workflow-caption[data-step="2"] i:nth-child(2),
-  .workflow-caption[data-step="3"] i:last-child {
+  .demo-segments i[data-active] {
     background: var(--cue);
     opacity: 1;
   }
@@ -87,6 +91,13 @@
     .case-plate.showing-demo .workflow-caption { flex-basis: 100%; }
   }
   @media (max-width: 700px) {
+    .showing-demo:not(.demo-monitor) .workflow-caption {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: 4px 12px;
+    }
+    .workflow-caption .demo-segments { grid-area: 2 / 1; width: 100%; }
+    .workflow-caption .demo-title { grid-area: 1 / 2 / 3 / 3; }
     #main .case-splash .cover-image { grid-row: 2; }
     #main .case-splash .case-contact-sheet { grid-row: 3; }
   }

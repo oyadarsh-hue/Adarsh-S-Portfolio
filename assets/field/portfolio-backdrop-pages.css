@@ -12,9 +12,8 @@
     --ink-accent: var(--accent);
     --jewel: #5e31df;
     --nav-glass: #fafaffeb;
-    --film-veil: linear-gradient(110deg, #f8fafffa, #f1efffdb 45%, #ece6ff55),
-                 linear-gradient(transparent 36%, #e7f4ffdb);
-    --mobile-veil: linear-gradient(135deg, #f9faffef, #efeeffcd);
+    --film-veil: linear-gradient(100deg, #f8faffcc, #f1efffb3 38%, #ece6ff26 65%, #e7efff1f);
+    --mobile-veil: linear-gradient(130deg, #f9faffc9, #efeeff8c);
     --mount-face: linear-gradient(145deg, #fff, #eef0ff);
     --mount-edge: #6640df;
     --mount-shadow: #2c176b54;
@@ -216,6 +215,12 @@
   }
   .edition-v12 .plate-views { background: var(--bg); border-color: var(--border); gap: 5px; }
   .edition-v12 .plate-views button { border-radius: 9px; }
+  body.edition-v12.portfolio-backdrop-on .case-contact-sheet {
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: clamp(12px, 1.5vw, 22px);
+    background: color-mix(in srgb, var(--elevated) 88%, transparent);
+  }
   .edition-v12 .sheet-stages img {
     border: 2px solid var(--mount-edge);
     box-shadow: 0 12px 30px -12px var(--mount-shadow);

@@ -59,7 +59,8 @@ def wait_for_ambient(page, name, topic):
         const video = backdrop?.shadowRoot?.querySelector('video[data-current]');
         const data = video?.dataset;
         if (!data || data.scene !== name || data.topic !== topic ||
-            ['scene','topic','clip','title','project','demo'].some(k => backdrop.dataset[k] !== data[k])) return false;
+            ['scene','topic','clip','title','project','demo','realistic','total']
+                .some(k => backdrop.dataset[k] !== data[k])) return false;
         const clip = name === 'hero' ? window.portfolioDemos?.[data.project]?.[data.demo]
                                      : window.portfolioClips?.[topic]?.[data.clip];
         return clip && data.title === clip.title && video.currentSrc.endsWith('/' + clip.hd)
@@ -70,17 +71,22 @@ def wait_for_ambient(page, name, topic):
 
 
 def verify_backdrop_pixels(page, test):
-    # Compare the composited text regions across a real automatic clip change.
-    # A single camera shot may have very little movement within the mobile crop.
-    video = page.locator('.portfolio-backdrop video[data-current]')
+    # Sample the actual page behind the copy, away from the separate canvas.
+    # Three different shots keep a similar patch of sky or wall in a single
+    # crop from dominating the result. Leave the light overlay in place.
+    expect(page.locator('html')).to_have_attribute('data-theme', 'light')
+    page.evaluate('document.fonts.ready')
+    host = page.locator('.portfolio-backdrop')
+    video = host.locator('video[data-current]')
     freeze = page.add_style_tag(content='*, *::before, *::after { animation-play-state: paused !important; transition: none !important; }')
     captures = {'#hero-title': [], '.intro-line': []}
-    for index in range(2):
+    for index, slug in enumerate(('assenttag', 'epigraphix-ai', 'quietnote')):
         if index:
-            video.evaluate('v => { v.currentTime = v.duration - .8 }')
-            expect(page.locator('.portfolio-backdrop')).to_have_attribute('data-clip', '1')
-            expect(page.locator('.portfolio-backdrop')).to_have_attribute('data-project', 'epigraphix-ai')
+            video.evaluate('v => { v.currentTime = v.duration - .2 }')
+            expect(host).to_have_attribute('data-clip', str(index))
             wait_for_ambient(page, 'hero', 'workspace')
+        expect(host).to_have_attribute('data-project', slug)
+        expect(host).to_have_attribute('data-realistic', 'true')
         for selector, frames in captures.items():
             frames.append(base64.b64encode(page.locator(selector).screenshot(type='png')).decode('ascii'))
     for selector, frames in captures.items():
@@ -97,12 +103,19 @@ def verify_backdrop_pixels(page, test):
             }));
             let count = 0;
             for (let p = 0; p < frames[0].length; p += 4) {
-                const delta = [0, 1, 2].map(c => Math.abs(frames[0][p+c] - frames[1][p+c]));
-                if (Math.max(...delta) >= 12) count++;
+                for (let c = 0; c < 3; c++) {
+                    const values = frames.map(f => f[p+c]);
+                    if (Math.max(...values) - Math.min(...values) >= 12) {
+                        count++;
+                        break;
+                    }
+                }
             }
             return count / (frames[0].length / 4);
         }''', frames)
-        test.check(changed >= .10, f'Moving footage is visible behind {selector} ({changed:.0%} of sampled pixels change)')
+        width = page.viewport_size['width']
+        test.check(changed >= .10, f'Light mode at {width}px shows moving footage behind {selector} '
+                   f'({changed:.0%} of sampled pixels change)')
     freeze.evaluate('s=>s.remove()')
 
 
@@ -594,7 +607,7 @@ def check_placement(page, test):
 
 
 with run_suite("backgrounds") as (browser, test):
-    with browser.new_context(viewport={"width": 1440, "height": 900}) as context:
+    with browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme="light") as context:
         # Returning visitors can still have the former manual motion setting.
         context.add_init_script("""localStorage.setItem('adarsh-motion','paused');
             localStorage.setItem('portfolio-ambient-paused-v1','true');""")
@@ -619,6 +632,7 @@ with run_suite("backgrounds") as (browser, test):
                 && getComputedStyle(video).objectFit === 'cover'
                 && box.left <= 1 && box.top <= 1 && box.right >= innerWidth - 1 && box.bottom >= innerHeight - 1;
         }'''), 'The section video fills the viewport behind the document')
+        verify_backdrop_pixels(page, test)
         desk = page.locator('#development-in-focus')
         scroll(page, desk.evaluate('e => e.getBoundingClientRect().top + scrollY + (e.offsetHeight-innerHeight)/2'))
         wait_for_ambient(page, 'development-in-focus', 'development')
@@ -663,7 +677,7 @@ with run_suite("backgrounds") as (browser, test):
         test.check(specialties.evaluate_all("li=>li.every(e=>e.offsetHeight>0 && !e.closest('[aria-hidden=true]'))"),
                    "All three specialties remain readable and accessible together")
         expect(backdrop.locator('video')).to_have_count(0)
-        expect(backdrop).to_have_css('background-image', re.compile(r'/assets/workflows/assenttag\.webp'))
+        expect(backdrop).to_have_css('background-image', re.compile(r'/assets/workflows/assenttag-studio\.webp'))
         verify_story(page,test,static=True)
         page.emulate_media(reduced_motion="no-preference")
         scroll(page, 0)
@@ -797,7 +811,8 @@ with run_suite("backgrounds") as (browser, test):
         expect(page.locator("#voiceCap")).to_contain_text("Jordanian Arabic")
         test.check(True,"Studio deep links preserve regional wording and identify the recorded voice")
 
-    with browser.new_context(viewport={"width": 430, "height": 932}, is_mobile=True, has_touch=True) as context:
+    with browser.new_context(viewport={"width": 430, "height": 932}, color_scheme="light",
+                             is_mobile=True, has_touch=True) as context:
         page = test.page(context)
         test.visit(page)
         wait_for_ambient(page, 'hero', 'workspace')

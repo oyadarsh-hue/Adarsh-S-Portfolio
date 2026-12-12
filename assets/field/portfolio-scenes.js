@@ -3,7 +3,7 @@ window.portfolioScenes = {
   "home": {
     "hero": {
       "title": "Project demonstrations",
-      "poster": "assets/workflows/assenttag.webp",
+      "poster": "assets/workflows/assenttag-studio.webp",
       "color": "#f2a657",
       "topic": "workspace"
     },
@@ -16,7 +16,7 @@ window.portfolioScenes = {
     },
     "project-gallery": {
       "title": "Project gallery",
-      "poster": "assets/workflows/quietnote.webp",
+      "poster": "assets/workflows/quietnote-studio.webp",
       "color": "#7cb4ff",
       "topic": "projects"
     },
@@ -36,7 +36,7 @@ window.portfolioScenes = {
     },
     "projects": {
       "title": "Selected projects",
-      "poster": "assets/workflows/aegisforge-x.webp",
+      "poster": "assets/workflows/aegisforge-x-studio.webp",
       "color": "#9fc555",
       "topic": "projects"
     },
@@ -135,31 +135,31 @@ window.portfolioScenes = {
     },
     "projects/assenttag.html": {
       "title": "AssentTag",
-      "poster": "assets/workflows/assenttag.webp",
+      "poster": "assets/workflows/assenttag-studio.webp",
       "color": "#d6a1db",
       "topic": "ai"
     },
     "projects/epigraphix-ai.html": {
       "title": "EpigraphiX-AI",
-      "poster": "assets/workflows/epigraphix-ai.webp",
+      "poster": "assets/workflows/epigraphix-ai-studio.webp",
       "color": "#eba56b",
       "topic": "ai"
     },
     "projects/quietnote.html": {
       "title": "QuietNote",
-      "poster": "assets/workflows/quietnote.webp",
+      "poster": "assets/workflows/quietnote-studio.webp",
       "color": "#73caaa",
       "topic": "security"
     },
     "projects/aegisforge-x.html": {
       "title": "AegisForge-X",
-      "poster": "assets/workflows/aegisforge-x.webp",
+      "poster": "assets/workflows/aegisforge-x-studio.webp",
       "color": "#72bde3",
       "topic": "security"
     },
     "projects/deciphera.html": {
       "title": "Deciphera",
-      "poster": "assets/workflows/deciphera.webp",
+      "poster": "assets/workflows/deciphera-studio.webp",
       "color": "#e9b16d",
       "topic": "projects"
     },

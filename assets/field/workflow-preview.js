@@ -29,8 +29,17 @@
   function display(target, video) {
     const {figure, canvas, caption, image, artwork} = target;
     const step = Number(target.overview ? video.dataset.clip : video.dataset.demo) + 1;
+    const total = Number(video.dataset.total);
     caption.dataset.step = step;
-    caption.querySelector('.demo-step').textContent = String(step).padStart(2, '0') + (target.overview ? '/15' : ' / 03');
+    caption.querySelector('.demo-step').textContent =
+      String(step).padStart(2, '0') + (target.overview ? '/' : ' / ') + String(total).padStart(2, '0');
+    const segments = caption.querySelector('.demo-segments');
+    if (segments) {
+      if (segments.childElementCount !== total) {
+        segments.replaceChildren(...Array.from({length: total}, () => document.createElement('i')));
+      }
+      segments.querySelectorAll('i').forEach((item, i) => item.toggleAttribute('data-active', i + 1 === step));
+    }
     caption.querySelector('.demo-title').textContent = target.overview
       ? window.portfolioScenes.pages['projects/' + video.dataset.project + '.html'].title
       : video.dataset.title;
@@ -97,7 +106,7 @@
     const caption = document.createElement('span');
     caption.className = 'workflow-caption';
     caption.innerHTML = '<span class="demo-step"></span><span class="demo-title"></span>' +
-      (overview ? '' : '<span class="demo-segments" aria-hidden="true"><i></i><i></i><i></i></span>');
+      (overview ? '' : '<span class="demo-segments" aria-hidden="true"></span>');
     const artwork = figure.querySelector('[data-plate-view="artwork"]');
     const target = {project, image, figure, canvas, caption, artwork, overview};
     targets.set(overview ? 'hero' : card?.id || 'projects/' + project + '.html', target);
@@ -126,6 +135,10 @@
   for (const target of targets.values()) visibility.observe(target.figure);
 
   document.addEventListener('portfolio:clip', event => mirror(event.detail.video));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) cancel();
+    else mirror();
+  });
   function reset() {
     for (const target of targets.values()) clear(target);
     mirror();

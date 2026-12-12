@@ -18,7 +18,7 @@ body.folio-home {
     radial-gradient(ellipse at 88% 47%,#a423ed6b,transparent 55%);
   --chapter-shade:linear-gradient(120deg,var(--haze),#0709209c 75%,#0b0927bf);
   background-color:var(--canvas);
-  background-image:var(--hero-shade),url(../workflows/assenttag.webp);
+  background-image:var(--hero-shade),url(../workflows/assenttag-studio.webp);
   background-size:cover; background-attachment:fixed; background-position:center;
 }
 :root[data-theme="light"] body.folio-home {
@@ -35,10 +35,9 @@ body.folio-home {
   --status-halo:#00b57d21;
   --name-gradient:linear-gradient(108deg,#6a37ea 12%,#ce27b5 48%,#f4543c);
   --role-gradient:linear-gradient(98deg,#00788c,#1853c5 46%,#702bc7 87%);
-  --hero-shade:radial-gradient(ellipse at 10% 38%,#ffffffad,transparent 48%),
-    linear-gradient(104deg,#f1f7ffed 6%,#f0f0ffde 33%,#dcd8ff4a 66%,#f8d4ff70),
-    linear-gradient(0deg,#f8faffed 0%,#e9f3ff60 49%,#f4faff70);
-  --chapter-shade:linear-gradient(110deg,#f6f9fff0,#f0f0ffbe 64%,#e5f6ffda);
+  /* Preserve the film's color. Only the text side needs a light scrim. */
+  --hero-shade:linear-gradient(92deg,#f9faffea 0%,#f8faffd4 23%,#f4f6ffc7 39%,#f5f6ff88 45%,transparent 55%);
+  --chapter-shade:linear-gradient(108deg,#f6f9ffc4,#f0f0ff96 61%,#e5f6ff60);
 }
 body.folio-home.portfolio-backdrop-on {background-image:none}
 body.folio-home.portfolio-backdrop-on > .portfolio-backdrop::after {
@@ -46,6 +45,15 @@ body.folio-home.portfolio-backdrop-on > .portfolio-backdrop::after {
 }
 body.folio-home.portfolio-backdrop-on > .portfolio-backdrop[data-scene="hero"]::after {
   background:var(--hero-shade);
+}
+[data-theme="light"] body.folio-home.portfolio-backdrop-on > .portfolio-backdrop[data-scene^="project-"]:not([data-scene="project-gallery"])::after {
+  background:linear-gradient(110deg,#f2f7ff40,#f4fbff16);
+}
+[data-theme="light"] body.folio-home.portfolio-backdrop-on > .portfolio-backdrop[data-scene="projects"]::after {
+  background:linear-gradient(110deg,#f2f7ff69,#f4fbff2e);
+}
+[data-theme="light"] #main .hero :is(.availability, .intro-line, .reach span) {
+  text-shadow:0 1px 5px #fff,0 0 12px #ffffffa6;
 }
 .studio-width {width:min(86%,1260px);margin-inline:auto}
 .site-bar, #main .hero, .work-index {color:var(--copy)}
@@ -302,12 +310,16 @@ html:not(.js) #themeToggle, .site-bar #menuButton {display:none}
 }
 @media(max-width:700px) {
   body.folio-home {--hero-shade:linear-gradient(#110d3275 14%,#07091cba 46%,var(--haze) 86%)}
-  :root[data-theme="light"] body.folio-home {
-    --hero-shade:linear-gradient(#e6eaff93,#f8eeffb0 31%,#f4f7ffda 52%,#f0f7ffe0 83%);
-  }
+  /* On phones the copy scrolls from bottom to top. Keep the tint with it. */
+  :root[data-theme="light"] body.folio-home {--hero-shade:none}
   #main .hero {display:flex;flex-direction:column;align-items:center;padding:45px 0 38px;gap:0}
-  .identity {display:contents}
-  .studio-portrait {order:-1;width:clamp(168px,48vw,225px);margin-bottom:36px}
+  .identity {display:flex;flex-direction:column;align-items:center;width:100%;position:relative;isolation:isolate}
+  [data-theme="light"] #main .hero .identity::before {
+    content:"";position:absolute;inset:-96px calc(50% - 50vw) -44px;
+    z-index:-1;pointer-events:none;
+    background:linear-gradient(transparent,#f4f7ffcb 96px,#f5f7ffcc 68%,#f4f7ffb3 calc(100% - 40px),transparent);
+  }
+  .studio-portrait {order:-1;z-index:1;width:clamp(168px,48vw,225px);margin-bottom:36px}
   .studio-portrait::after {inset:7px}
   #main .hero #hero-title {font-size:clamp(3.55rem,16.9vw,6rem);margin:0 0 9px}
   .availability {margin-bottom:11px;font-size:.8rem}
