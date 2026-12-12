@@ -525,12 +525,6 @@ html:not(.js) #themeToggle, .site-bar #menuButton {display:none}
   .studio-button,.work-index a,.work-index img,.studio-button::before {transition:none!important}
 }
 @media (forced-colors:none) {
-  .hero-role .role-text:has(span) {background:none}
-  .hero-role .role-text span {
-    display:inline-block;background:var(--role-gradient) left/185% 100%;
-    background-clip:text;padding-block:.09em;margin-block:-.09em;
-  }
-  .hero-role .role-text span:last-child {background-position:right}
   .hero-role .role-text[data-project=epigraphix-ai] {--role-gradient:linear-gradient(110deg,#ffc74f,#ff9b80 46%,#f59cff)}
   [data-theme=light] .hero-role .role-text[data-project=epigraphix-ai] {--role-gradient:linear-gradient(110deg,#9c4201,#c21561 46%,#9211b7)}
   .hero-role .role-text[data-project=deciphera] {--role-gradient:linear-gradient(110deg,#bb99ff,#ff84cb 58%,#ffaf96)}
@@ -547,11 +541,11 @@ html:not(.js) #themeToggle, .site-bar #menuButton {display:none}
     --build:#5422be;--vision:#00665e;--privacy:#a43800;--writing:#a10a61;
     --signature-ink:linear-gradient(112deg,#11143e 5%,#1d2169 42%,#1946ab 68%,#5527b5 98%);
   }
-  #main .hero .intro-line span {font-weight:720}
-  .intro-line .build {color:var(--build)}
-  .intro-line .vision {color:var(--vision)}
-  .intro-line .privacy {color:var(--privacy)}
-  .intro-line .writing {color:var(--writing)}
+  #main :is(.intro-line,.skill-note) :is(.build,.vision,.privacy,.writing) {font-weight:720}
+  :is(.intro-line,.skill-note) .build {color:var(--build)}
+  :is(.intro-line,.skill-note) .vision {color:var(--vision)}
+  :is(.intro-line,.skill-note) .privacy {color:var(--privacy)}
+  :is(.intro-line,.skill-note) .writing {color:var(--writing)}
   [data-theme=dark] #main .hero .intro-line {text-shadow:0 1px 5px #050621,0 0 10px #07082199}
   @supports (background-clip:text) {
     #hero-title .first-name {
@@ -570,23 +564,35 @@ html:not(.js) #themeToggle, .site-bar #menuButton {display:none}
   }
 }
 @media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  /* Suppress the first-paint flash until the observer has run. If the script
-     fails to load, the complete introduction becomes visible automatically. */
-  @supports selector(::highlight(intro-pending)) {
-    .js .intro-line:not(.ink-ready) {animation:ink-ready .75s step-end}
+  /* The source sets the accessible name, while every variant reserves
+     space in the same cell. The pen floats outside the text flow. */
+  .js .intro-line:not(.ink-ready) {animation:ink-ready .75s step-end}
+  .folio-home #main [data-type-cycle].type-cycle {
+    display:grid;grid-template-columns:minmax(0,1fr);
   }
-  /* Some engines still paint the parent shadow through a transparent range. */
-  [data-theme] #main .hero .intro-line.typing {text-shadow:none}
-  .intro-line::highlight(intro-pending),.intro-line *::highlight(intro-pending) {
-    color:transparent;text-shadow:none;
+  [data-type-cycle] > :is(.type-source,.type-line) {
+    grid-area:1/1;min-width:0;text-align:inherit;
   }
-  .intro-line.typing::after {
-    content:"";position:absolute;top:var(--cursor-y);left:var(--cursor-x);
-    translate:1px -50%;width:.14em;height:1.08em;border-radius:.1em;pointer-events:none;
-    background:linear-gradient(var(--vision),var(--build) 45%,var(--writing));
-    box-shadow:0 0 .35em color-mix(in srgb,var(--build) 52%,transparent);
-    animation:pen-pulse .8s ease-in-out infinite;
+  [data-type-cycle][data-phase] > .type-source {
+    opacity:0;pointer-events:none;user-select:none;
   }
+  [data-type-cycle] .type-line {display:block;visibility:hidden;pointer-events:none}
+  [data-type-cycle] .type-line.is-current {visibility:visible;pointer-events:auto}
+  [data-type-cycle] .type-piece::after {
+    content:attr(data-tail);visibility:hidden;user-select:none;pointer-events:none;
+  }
+  [data-type-cycle] .type-pen {position:relative;display:inline;font:inherit}
+  /* A word joiner keeps the caret attached to the last glyph on balanced lines. */
+  [data-type-cycle] .type-pen::after {content:"\2060"}
+  [data-type-cycle] .type-pen::before {
+    content:"";position:absolute;left:.04em;top:50%;transform:translateY(-50%);
+    width:.11em;height:1em;
+    border-radius:.08em;pointer-events:none;
+    background:linear-gradient(180deg,var(--vision),var(--build) 47%,var(--writing));
+    box-shadow:0 0 .32em color-mix(in srgb,var(--build) 36%,transparent);
+  }
+  [data-phase=reading] .type-pen {animation:pen-pulse .88s ease-in-out infinite}
+  [data-phase=erasing] .type-pen::before {background:var(--writing)}
   #hero-title .first-name {
     animation:name-in .62s cubic-bezier(.15,.75,.22,1) backwards,ink-shift 5.8s ease-in-out infinite alternate;
   }
@@ -594,5 +600,14 @@ html:not(.js) #themeToggle, .site-bar #menuButton {display:none}
   #nav > a:is(:hover,:focus-visible),#nav summary:is(:hover,:focus-visible) {translate:0 -2px}
 }
 @keyframes ink-ready {from {opacity:0} to {opacity:1}}
-@keyframes pen-pulse {50% {opacity:.58}}
+@keyframes pen-pulse {50% {opacity:.12}}
 @keyframes ink-shift {from {background-position:0% 50%} to {background-position:100% 50%}}
+
+#skills .skill-practice .skill-note {
+  margin:0 0 clamp(14px,1.5vw,22px);color:var(--film-copy);
+  font:540 clamp(.96rem,1.2vw,1.16rem)/1.55 var(--body);
+  text-shadow:var(--film-halo);
+}
+@media print, (prefers-reduced-motion:reduce), (forced-colors:active) {
+  [data-type-cycle] > .type-line {display:none}
+}

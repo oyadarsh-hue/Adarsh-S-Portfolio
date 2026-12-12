@@ -42,40 +42,71 @@ def check_switch_layout(page, button, label, width, min_width):
     }""", min_width), f'{label} switch fits and is at least {min_width}px wide at {width}px')
 
 
+def check_rotation(page, test, selector, total):
+    # Read the active text and layout in the same frame, without assuming a
+    # fixed typing speed or that the first message is still on screen.
+    def sample(phase, shorter_than=None):
+        return page.wait_for_function("""([selector, phase, limit]) => {
+            const field = document.querySelector(selector);
+            const line = field?.querySelector('.type-line.is-current');
+            const text = line?.textContent;
+            if (field?.dataset.phase !== phase || !text || (limit && text.length >= limit)) return false;
+            const cursor = line.querySelector('.type-pen');
+            const last = document.createRange();
+            last.selectNodeContents(cursor.previousSibling);
+            last.collapse(false);
+            const end = last.getBoundingClientRect();
+            const caret = cursor.getBoundingClientRect();
+            return {
+                message: Number(field.dataset.message), text, origin: performance.timeOrigin,
+                cursor: Math.abs(caret.x - end.right) < 2 && Math.abs(caret.y - end.y) < 2,
+                layout: [field.offsetHeight, field.nextElementSibling.offsetTop]
+            };
+        }""", arg=[selector, phase, shorter_than], timeout=10500).json_value()
+
+    first = sample('reading')
+    erasing = sample('erasing', len(first['text']))
+    typing = sample('typing')
+    second = sample('reading')
+    test.check(second['message'] == (first['message'] + 1) % total and first['text'] != second['text']
+               and first['origin'] == second['origin'],
+               f'{selector} advances to a different sentence without a page reload')
+    test.check(first['cursor'] and second['cursor'] and first['text'].startswith(erasing['text'])
+               and second['text'].startswith(typing['text'])
+               and len(typing['text']) < len(second['text']),
+               f'{selector} erases the previous line and types the next one with a cursor')
+    test.check(all(state['layout'] == first['layout'] for state in (erasing, typing, second)),
+               f'{selector} keeps the field height and action positions stable')
+
+
 def check_typing(page, test):
     sentence = ("I build full-stack applications and computer vision tools for "
                 "photo privacy and Malayalam handwriting recognition.")
     intro = page.locator('.intro-line')
     page.evaluate('document.fonts.ready')
-    expect(intro).to_have_text(sentence)
-    # Verify actual progress while the original copy stays accessible.
-    page.wait_for_function("CSS.highlights.has('intro-pending')")
-    start = intro.evaluate("""p => ({
-        suffix: CSS.highlights.get('intro-pending').values().next().value.toString(),
-        height: p.offsetHeight, buttons: p.nextElementSibling.offsetTop
-    })""")
-    page.wait_for_function("""before => {
-        const hidden = CSS.highlights.get('intro-pending')?.values().next().value;
-        return hidden && hidden.toString().length < before - 3;
-    }""", arg=len(start['suffix']))
-    test.check(intro.evaluate("""p => getComputedStyle(p, '::after').content !== 'none' &&
-        new Set([...p.children].map(chunk => getComputedStyle(chunk).color)).size === 4
-    """), 'The typing cursor appears with four distinct text accents')
-    page.wait_for_function("!CSS.highlights.has('intro-pending')", timeout=8500)
-    expect(intro).to_have_text(sentence)
-    test.check(intro.evaluate("""(p, start) => p.offsetHeight === start.height &&
-        p.nextElementSibling.offsetTop === start.buttons""",start),
-        'Typing leaves line wrapping and action positions stable')
+    expect(page.locator('[data-type-cycle] > .type-source')).to_have_count(12)
+    expect(page.locator('[data-type-cycle] > .type-line[aria-hidden=true]')).to_have_count(42)
+    expect(intro.locator('.type-source')).to_have_text(sentence)
+    test.check(intro.evaluate("""p => new Set([...p.querySelectorAll('.type-source > span')]
+        .map(chunk => getComputedStyle(chunk).color)).size === 4
+    """), 'The introduction has four distinct text accents')
+    check_rotation(page, test, '.intro-line', 7)
+    expect(intro.locator('.type-source')).to_have_text(sentence)
+
     page.locator('#project-gallery').evaluate("el => el.scrollIntoView({behavior:'instant'})")
     page.wait_for_function("""document.getAnimations().some(a => a.id === 'copy-in'
         && a.effect.target.closest('#project-gallery'))""")
+    project = '#project-assenttag .card-description'
+    page.locator(project).evaluate("el => el.scrollIntoView({behavior:'instant', block:'center'})")
+    check_rotation(page, test, project, 3)
+
     page.evaluate("scrollTo({top:0,behavior:'instant'})")
-    page.wait_for_function("CSS.highlights.has('intro-pending')")
+    expect(intro).to_have_attribute('data-phase', 'typing', timeout=9000)
     page.emulate_media(reduced_motion='reduce')
-    page.wait_for_function("!CSS.highlights.has('intro-pending')")
+    expect(intro.locator('.type-line')).to_have_count(0)
     expect(intro).to_have_text(sentence)
-    test.check(intro.evaluate("p => !p.classList.contains('typing')"),
-               'Returning replays the introduction and reduced motion reveals it immediately')
+    test.check(intro.get_attribute('data-phase') is None,
+               'Returning resumes typing and reduced motion restores the original sentence')
 
 
 with run_suite('vivid') as (browser, test):

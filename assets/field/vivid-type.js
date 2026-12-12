@@ -16,32 +16,39 @@
       'aegisforge-x': 'Code Analysis',
       deciphera: 'Blockchain Simulation'
     };
-    let lastProject;
+    const still = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active), print');
+    let lastProject, writing;
+    // Measure the actual letter edges so even narrow letters and spaces
+    // are revealed in one step without changing the width of the headline.
+    function writeRole() {
+      const range = document.createRange();
+      const {left, width} = role.getBoundingClientRect();
+      if (!width) return;
+      range.setStart(role.firstChild, 0);
+      const frames = [];
+      for (let i = 0; i <= role.firstChild.length; ++i) {
+        range.setEnd(role.firstChild, i);
+        const edge = i ? range.getBoundingClientRect().right - left : 0;
+        const inset = Math.max(0, 100 - 100 * edge / width);
+        frames.push({clipPath:'inset(-10% ' + inset + '% -10% 0)', easing:'steps(1,end)'});
+      }
+      writing = role.animate(frames, {duration:role.textContent.length * 48, id:'write-role'});
+    }
     function draw(project) {
       lastProject = project;
-      const text = reduced.matches ? title : (focus[project] || title);
-      if (text === role.textContent) return;
+      const text = still.matches ? title : (focus[project] || title);
+      if (role.dataset.project !== undefined && text === role.textContent && !still.matches) return;
+      writing?.cancel();
       role.textContent = text;
-      role.dataset.project = reduced.matches ? '' : project;
-      if (!reduced.matches && role.animate) {
-        role.replaceChildren(...text.split(/(\s+)/).map((word, i) => {
-          if (!word.trim()) return document.createTextNode(word);
-          const span = document.createElement('span');
-          span.textContent = word;
-          span.animate([
-            {transform:'perspective(9em) translateY(.55em) rotateX(-56deg)', opacity:0},
-            {transform:'perspective(9em) translateY(0) rotateX(0)', opacity:1}
-          ], {duration:670, delay:i*65, fill:'backwards',
-            easing:'cubic-bezier(.16,.78,.19,1)', id:'write-role'});
-          return span;
-        }));
-      }
+      role.dataset.project = still.matches ? '' : project;
+      if (!still.matches && role.animate) writeRole();
     }
+    draw('assenttag');
     document.addEventListener('portfolio:clip', ({detail}) => {
       const {scene, project} = detail.video.dataset;
       if (scene === 'hero') draw(project);
     });
-    reduced.addEventListener('change', () => draw(lastProject));
+    still.addEventListener('change', () => draw(lastProject));
   }
 
   // Keep the photo effects tied to visibility, independently of the lettering.
@@ -62,7 +69,7 @@
     titles, 'p', 'blockquote', 'figcaption', 'dt', 'dd', 'li', 'summary',
     'th', 'td', '.folio-plate-label', '.screen-description', '.workflow-caption',
     '.lo-line-text', '.chapter-label', '.lo-meta', '.story-caption', '.reach span',
-    '.work-index strong', '.hero-role .role-text', '.summary-role', '.stage-nav a',
+    '.work-index strong', '.summary-role', '.stage-nav a',
     '.lo-explore > a', '.lo-top', '.lo-contact-links a', '.lo-mail',
     '.card-links a', '.button', '.studio-button', 'header nav a', 'footer a'
   ].join(', ');
