@@ -30,6 +30,18 @@ def change(page, button, target, *, keyboard=False, motion=True):
                f'Theme preference is saved as {target}')
 
 
+def check_switch_layout(page, button, label, width, min_width):
+    page.set_viewport_size({'width': width, 'height': 850})
+    page.evaluate('document.fonts.ready')
+    expect(button).to_be_visible()
+    test.layout(page, f'{label} at {width}px')
+    test.check(button.evaluate("""(button, minimum) => {
+        const r = button.getBoundingClientRect();
+        return r.width >= minimum && r.left >= 0 && r.right <= innerWidth
+            && r.top >= 0 && r.bottom <= innerHeight;
+    }""", min_width), f'{label} switch fits and is at least {min_width}px wide at {width}px')
+
+
 with run_suite('vivid') as (browser, test):
     with browser.new_context(viewport={'width':1366,'height':850},color_scheme='light') as ctx:
         page = test.page(ctx)
@@ -37,6 +49,13 @@ with run_suite('vivid') as (browser, test):
         test.visit(page)
         button = page.locator('#themeToggle')
         expect(button.locator('.day-night-scene')).to_be_visible()
+        for location, selector in [('Header', '.signature img'), ('Footer', '.lo-sign img')]:
+            monogram = page.locator(selector)
+            expect(monogram).to_be_visible()
+            test.check(monogram.evaluate("""async image => {
+                await image.decode();
+                return image.naturalWidth >= 1200 && image.naturalHeight >= 600;
+            }"""), f'{location} monogram decodes at 1200 × 600 or larger')
         artwork = page.locator('.work-index .miniature')
         expect(artwork).to_have_count(4)
         test.check(artwork.evaluate_all("""async nodes => {
@@ -51,12 +70,8 @@ with run_suite('vivid') as (browser, test):
         page.wait_for_function("""() => document.querySelector('.role-text').textContent !== 'Software Engineer' """,timeout=10500)
         test.check(player.evaluate('v=>!v.paused && !v.controls && v.muted'), 'Background rotates while both themes change')
         for width in [320,390,768,851,1024,1440]:
-            page.set_viewport_size({'width':width,'height':850})
-            test.layout(page,f'Animated heading at {width}px')
-            test.check(button.evaluate("""b=> {
-                const r=b.getBoundingClientRect();
-                return r.width>=60 && r.left>=0 && r.right<=innerWidth;
-            }"""), f'Switch fits at {width}px')
+            minimum = 108 if width >= 1024 else 85 if width >= 390 else 76
+            check_switch_layout(page, button, 'Animated heading', width, minimum)
         page.emulate_media(reduced_motion='reduce')
         expect(page.locator('.role-text')).to_have_text('Software Engineer')
         expect(player).to_have_count(0)
@@ -69,6 +84,9 @@ with run_suite('vivid') as (browser, test):
             expect(button.locator('.day-night-scene')).to_be_visible()
             change(page,button,'light')
             change(page,button,'dark',keyboard=True)
+            for width in (320, 390):
+                check_switch_layout(page, button, url, width, 60)
+            page.set_viewport_size({'width': 1440, 'height': 850})
         page.emulate_media(forced_colors='active')
         expect(button.locator('.day-night-scene')).to_be_hidden()
         change(page,button,'light',keyboard=True,motion=False)

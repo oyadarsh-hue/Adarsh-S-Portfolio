@@ -24,10 +24,17 @@
       role.textContent = text;
       role.dataset.project = reduced.matches ? '' : project;
       if (!reduced.matches && role.animate) {
-        role.animate([
-          {clipPath: 'inset(-10% 95% -10% 0)', opacity: .45},
-          {clipPath: 'inset(-10% -3% -10% 0)', opacity: 1}
-        ], {duration: 610, easing:'cubic-bezier(.19,.72,.25,1)', id:'write-role'});
+        role.replaceChildren(...text.split(/(\s+)/).map((word, i) => {
+          if (!word.trim()) return document.createTextNode(word);
+          const span = document.createElement('span');
+          span.textContent = word;
+          span.animate([
+            {transform:'perspective(9em) translateY(.55em) rotateX(-56deg)', opacity:0},
+            {transform:'perspective(9em) translateY(0) rotateX(0)', opacity:1}
+          ], {duration:670, delay:i*65, fill:'backwards',
+            easing:'cubic-bezier(.16,.78,.19,1)', id:'write-role'});
+          return span;
+        }));
       }
     }
     document.addEventListener('portfolio:clip', ({detail}) => {
@@ -39,15 +46,24 @@
 
   // Reveal headings once as they enter the viewport without reflowing text.
   if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
+  const surfaces = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      target.classList.toggle('in-view', isIntersecting);
+    }
+  });
+  document.querySelectorAll([
+    '.studio-width.hero', '.work-index', '.lo-footer', '.folio-plate-image', '.folio-proof-image',
+    '.experience-image', '.lower-campus-window', '.plate-aperture'
+  ].join(',')).forEach(el => surfaces.observe(el));
   const seen = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
       if (!isIntersecting) continue;
       seen.unobserve(target);
       if (reduced.matches || target.matches(':target')) continue;
       target.animate([
-        {translate:'0 .32em', opacity:.45},
+        {translate:'0 .55em', opacity:.2},
         {translate:'0 0', opacity:1}
-      ], {id:'section-title', duration:610, easing:'cubic-bezier(.18,.8,.32,1)'});
+      ], {id:'section-title', duration:780, easing:'cubic-bezier(.18,.8,.32,1)'});
     }
   }, {threshold:.22});
   document.querySelectorAll([

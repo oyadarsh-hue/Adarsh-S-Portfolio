@@ -7,12 +7,13 @@
     --sunset: #ff8871;
     --sky: #2360e5;
     --page-iris: #9537d8;
-    --violet-fill: linear-gradient(115deg, #4936dc 3%, #8722ce 98%);
-    --lagoon-fill: linear-gradient(115deg, #35ecb0, #42d4ff);
-    --rose-fill: linear-gradient(115deg, #c9155f, #ae228e);
-    --sunset-fill: linear-gradient(115deg, #ff7198, #ffb83c);
-    --sky-fill: linear-gradient(115deg, #135ed5, #4631dc);
-    --page-iris-fill: linear-gradient(115deg, #9231c9, #c51070);
+    --violet-fill: linear-gradient(114deg, #391cb9, #5324d7 49%, #7314b6);
+    --lagoon-fill: linear-gradient(114deg, #23e59d, #46f1cf 49%, #20c9fc);
+    --rose-fill: linear-gradient(114deg, #a80943, #b6085e 49%, #910c78);
+    --sunset-fill: linear-gradient(114deg, #ff7688, #ff9668 49%, #ffcb45);
+    --sky-fill: linear-gradient(114deg, #0650ad, #144ccc 49%, #3024bf);
+    --page-iris-fill: linear-gradient(114deg, #6613a1, #9412ac 49%, #9f0979);
+    --amber-fill: linear-gradient(114deg, #ffac35, #ffdb51 49%, #ffe897);
     --mount-start: #22b8ff;
     --mount-end: #a261ff;
     --title-start: #122476;
@@ -128,64 +129,111 @@
     --label: white;
   }
   .edition-v12 :is(button, a, .role-card, .race-stats > div, .summary-facts > div, .motion-stack li):nth-child(6n+2),
+  .edition-v12 [data-project="quietnote"] .v8-cover-actions .primary,
   .edition-v12 :is(a[download], #sourceWav, #saveText, #downloadBrief, #runRace, #setBaseline) {
     --chip: var(--lagoon);
     --paint: var(--lagoon-fill);
     --label: #061d35;
   }
   .edition-v12 :is(button, a, .role-card, .race-stats > div, .summary-facts > div, .motion-stack li):nth-child(6n+3),
+  .edition-v12 [data-project="assenttag"] .v8-cover-actions .primary,
   .edition-v12 :is(a[href^="mailto:"], #cancel, #speak, #clearSelection) {
     --chip: var(--rose);
     --paint: var(--rose-fill);
     --label: white;
   }
   .edition-v12 :is(button, a, .summary-facts > div, .motion-stack li):nth-child(6n+4),
-  .edition-v12 :is(#render, #resetHash, #resetRace, #printBrief, #tamperSample, [data-print-summary]) {
+  .edition-v12 [data-project="aegisforge-x"] .v8-cover-actions a:last-child,
+  .edition-v12 .stage-nav a:last-child,
+  .edition-v12 :is(#render, #resetHash, #printBrief, [data-print-summary]) {
     --chip: var(--sunset);
     --paint: var(--sunset-fill);
     --label: #321128;
   }
   .edition-v12 :is(button, a, .motion-stack li):nth-child(6n+5),
+  .edition-v12 [data-project="aegisforge-x"] .v8-cover-actions .primary,
+  .edition-v12 [data-project="epigraphix-ai"] .v8-cover-actions a:last-child,
   .edition-v12 :is(#transcribe, #copyBrief, #stepRace, #shareSelection, a[href*="linkedin.com"]) {
     --chip: var(--sky);
     --paint: var(--sky-fill);
     --label: white;
   }
   .edition-v12 :is(button, a, .motion-stack li):nth-child(6n),
+  .edition-v12 [data-project="deciphera"] .v8-cover-actions .primary,
+  .edition-v12 [data-project="quietnote"] .v8-cover-actions a:last-child,
   .edition-v12 :is(#translate, #suggestProjects) {
     --chip: var(--page-iris);
     --paint: var(--page-iris-fill);
     --label: white;
   }
+  .edition-v12 [data-project="epigraphix-ai"] .v8-cover-actions .primary,
+  .edition-v12 :is(#tamperSample, #resetRace) {
+    --chip: #ffc553;
+    --paint: var(--amber-fill);
+    --label: #321c12;
+  }
   body.edition-v12 :is(
     .v8-cover-actions > a, .case-brief .actions .button,
     .summary-actions > *, .tool-actions > *, .desk-start, .stage-nav a, .studio-top nav a,
-    .studio-page .actions button, .download, .return-home, .lost-paths a,
+    .studio-page .actions button, .activity button, .download, .return-home, .lost-paths a,
     .pf-evidence-link, .screen-actions > a, .proof-links > a, .evidence-links > a,
+    .film-audio-actions > :is(button, a), .screen-program button[aria-current="true"],
     .plate-views button[aria-pressed="true"],
     :is(.case-jump, .tool-jump, .reader-jump) a[aria-current]
   ) {
-    /* Shared portfolio styles set important background and border colors. */
-    background: linear-gradient(178deg, #fff1, transparent 45%, #14165e0c), var(--paint) !important;
-    border-color: transparent !important;
+    /* The first layer is a narrow moving reflection, the others stay still.
+       Keeping this inside the background leaves text, icons and focus rings clear. */
+    --reflection: linear-gradient(112deg, transparent 42%, #ffffff13 48%, #ffffff2e 50%,
+      #ffffff0a 52%, #ffffff18 54%, transparent 57%);
+    --grain: repeating-linear-gradient(112deg, #10053809 0 1px, transparent 1px 3px,
+      #ffffff09 3px 4px, transparent 4px 6px);
+    --edge: inset 0 1px #ffffffad, inset 0 -2px #08052536, inset 0 0 0 1px #ffffff20;
+    --cast: color-mix(in srgb, var(--chip) 43%, var(--glass-shadow));
+    background: var(--reflection) 120% center / 260% 100% no-repeat,
+      linear-gradient(177deg, #ffffff23, #ffffff06 43%, transparent 44%, #09033017),
+      var(--grain), var(--paint) !important;
+    border-color: color-mix(in srgb, var(--chip) 72%, #150a35) !important;
     color: var(--label) !important;
     border-radius: 13px;
-    box-shadow: inset 0 1px 1px #ffffff85, inset 0 -2px 1px #14153e22,
-      0 7px 18px -9px color-mix(in srgb, var(--chip) 85%, #24235e);
+    box-shadow: var(--edge), 0 6px 15px -7px var(--cast);
     text-shadow: none;
     font-weight: 660;
+    &:not(:disabled):is(:hover, :focus-visible) {
+      box-shadow: var(--edge), 0 9px 20px -7px var(--cast);
+    }
+    &:not(:disabled):active {
+      box-shadow: inset 0 2px 5px #0a04294f, inset 0 -1px #ffffff58, 0 1px 4px var(--cast);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform .18s ease, box-shadow .18s ease;
+      &:not(:disabled):is(:hover, :focus-visible) {
+        /* Only the incoming transition sweeps, so a quick exit resets it. */
+        transition: background-position .72s ease-out, transform .18s ease, box-shadow .18s ease;
+        background-position: -20% center, 0 0, 0 0, 0 0 !important;
+      }
+      &:not(:disabled):active {
+        translate: none;
+        transform: translateY(1px) scale(.98);
+        transition: transform .08s ease-out, box-shadow .08s ease-out;
+      }
+    }
   }
-  body.edition-v12 :is(.plate-views button, .proof-links > a, .evidence-links > a, .pf-evidence-link) {
+  body.edition-v12 :is(.plate-views button, .proof-links > a, .evidence-links > a, .pf-evidence-link,
+      .screen-actions > a, .film-audio-actions > *, .screen-program button[aria-current]) {
     border-radius: 9px;
   }
+  body.edition-v12 .screen-card :is(.screen-actions select, .film-language-fields select) {
+    border-radius: 9px;
+    border-color: #777ec5;
+    color: white;
+    background: linear-gradient(114deg, #43367b, #202659);
+    box-shadow: inset 0 1px #ffffff3d, inset 0 -2px #09062555;
+  }
+  body.edition-v12 .screen-card .screen-program button time { color: inherit; }
+  body.edition-v12 .film-audio-actions > a { padding: 6px 10px; }
   body.edition-v12 .stage-nav a {
     padding: 6px 10px;
     border-radius: 10px;
-  }
-  body.edition-v12 .stage-nav a:last-child {
-    --chip: var(--sunset);
-    --paint: var(--sunset-fill);
-    --label: #321128;
   }
   body.edition-v12 .lost-paths a { padding-inline: 15px; }
   body.edition-v12 .lost-paths a span { color: inherit; }

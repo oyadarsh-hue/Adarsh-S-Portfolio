@@ -4,7 +4,7 @@
 
 The opening pairs a studio-style AI adaptation of Adarsh’s headshot with original animations of his five projects. The original JPEG remains in About and the recruiter overview. Four shortcuts pair photographs with original 3D renders of a laptop, briefcase, mortarboard and tools. The headline follows the current project. Screen readers and visitors who prefer reduced motion get the stable title “Software Engineer”. The gallery below still rotates the five credited development photos.
 
-The header switch shows daylight and moonlight over the same mountain ridge. A soft sweep starts at the switch when you change themes. Browsers without the View Transition API use a quick fade. Reduced motion and forced colors skip the sweep. Both follow the system setting until a visitor chooses a theme. The site remembers that choice across pages in local storage. The AS logo in `assets/field/mark.svg` scales to any resolution.
+The larger header switch shows the sun setting and the moon rising over the same mountain ridge. A soft sweep of warm or cool light starts at the switch when you change themes. Browsers without the View Transition API use a quick fade. Reduced motion and forced colors skip the sweep. Both follow the system setting until a visitor chooses a theme. The site remembers that choice across pages in local storage. The favicon uses the vector logo in `assets/field/mark.svg`. The header and footer share a 1350 × 725 Blender render of the beveled AS monogram in `assets/field/objects/monogram.webp`.
 
 The introduction and project sections play **35 original videos** from `assets/workflows/`. Each project opens with four new 3D studio scenes (files 4–7), followed by three animated diagrams (files 1–3). The scenes show simulated interfaces with sample data, including fictional faces for AssentTag. They combine 4K screen graphics with 1920 × 1080 rendered workspaces. Light mode concentrates the tint behind the text so the surroundings retain their color.
 
@@ -25,7 +25,7 @@ Other sections use a collection of 50 silent background clips across ten topics.
 - The clips are up to eight seconds long and encoded as H.264 at 24 fps. They retain their original 3840 × 2160 resolution in `assets/ambient/uhd/`. The player selects UHD at 1920 physical pixels or wider, with 1280 × 720 files for smaller displays, narrow viewports, slow connections or UHD playback failures.
 - Scrolling changes the camera position and magnification within each section. Playback speeds up to 1.28× while scrolling, then eases back to 1×.
 - Backgrounds pause while a film or narration plays and while the tab is hidden. Reduced motion and data saving select still posters. No external video host or player library is required.
-- The cover layout lives in `assets/field/cover.css`. The shared button and frame palette is in `portfolio-colors.css`, with page-specific styles in `portfolio-backdrop-home.css` and `portfolio-backdrop-pages.css`.
+- The cover layout lives in `assets/field/cover.css`. The moving frame highlights and project-colored edge lighting use `finishes.css` and the vector mask in `filaments.svg`. The shared button and frame palette is in `portfolio-colors.css`, with page-specific styles in `portfolio-backdrop-home.css` and `portfolio-backdrop-pages.css`.
 
 The 21 independent film players each offer three selectable stills from their footage. The two premieres, thirteen topic films, two long documentaries and four archive reels have HD and 3840 × 2160 versions. The case studies use the same film and frame controls.
 

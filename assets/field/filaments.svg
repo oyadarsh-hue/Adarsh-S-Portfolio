@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 370 800" preserveAspectRatio="none" fill="none" stroke="white" stroke-width="1.3">
+  <!-- A twisting, tapered bundle, used as an alpha mask for reflected light. -->
+  <defs>
+    <path id="strand" d="M-110 68C341 247 -133 430 191 594S249 767 8 892"/>
+    <g id="fan">
+      <use xlink:href="#strand"/>
+      <use xlink:href="#strand" transform="rotate(1 80 410)"/>
+      <use xlink:href="#strand" transform="rotate(2 80 410)"/>
+      <use xlink:href="#strand" transform="rotate(3 80 410)"/>
+      <use xlink:href="#strand" transform="rotate(4 80 410)"/>
+    </g>
+  </defs>
+  <use xlink:href="#fan" transform="rotate(-10 80 410)" opacity=".46"/>
+  <use xlink:href="#fan" transform="rotate(-5 80 410)" opacity=".75"/>
+  <use xlink:href="#fan"/>
+  <use xlink:href="#fan" transform="rotate(5 80 410)" opacity=".8"/>
+  <use xlink:href="#fan" transform="rotate(10 80 410)" opacity=".52"/>
+</svg>

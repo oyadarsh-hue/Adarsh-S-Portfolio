@@ -5,7 +5,7 @@
   const scene = document.createElement('span');
   scene.className = 'day-night-scene';
   scene.setAttribute('aria-hidden', 'true');
-  scene.innerHTML = '<span class="night-range"></span><span class="celestial-body"></span>';
+  scene.innerHTML = '<span class="night-range"></span><span class="celestial-body solar-disc"></span><span class="celestial-body lunar-disc"></span><span class="horizon"></span>';
   button.append(scene);
   button.classList.add('day-night');
   if (window.CSS?.registerProperty && CSS.supports("mask-image", "radial-gradient(black,transparent)")) {

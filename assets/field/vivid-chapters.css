@@ -2,16 +2,16 @@
    Use saturated two-tone fills for actions, soft versions for choices. */
 @media screen and (forced-colors: none) {
   #main {
-    --iris: #5440e9;
-    --iris-end: #9223d8;
-    --surf: #0ddbb9;
-    --surf-end: #45cbff;
-    --sunset: #ff797d;
-    --sunset-end: #ffb242;
-    --orchid: #c11277;
-    --orchid-end: #9222bc;
-    --azure: #115ecf;
-    --azure-end: #3938d2;
+    --iris: #4924ed;
+    --iris-end: #9700cc;
+    --surf: #08f4ae;
+    --surf-end: #26caff;
+    --sunset: #ff746d;
+    --sunset-end: #ffc72d;
+    --orchid: #bf006b;
+    --orchid-end: #880cc3;
+    --azure: #0054c8;
+    --azure-end: #3926cc;
     --night-ink: #101533;
     --edge-glow: #ffffffc9;
     --vivid-ink: white;
@@ -25,7 +25,8 @@
     #development-in-focus, #about, #experience, [data-pf="assenttag"], [data-folio="assenttag"],
     [data-lo-category="build"], [data-lo-record="bsc"], .lo-cert:nth-child(3n+2), .skill-example:first-child,
     [data-project-filter="web"], [data-lo-filter="build"], [data-story-to="0"], .campus-next,
-    .film-audio-actions button:nth-child(2)
+    .film-audio-actions button:nth-child(2), [data-step="0"] .story-caption a, .campus-picture-record,
+    [data-chapters] button:nth-child(4n+2), .premiere-foot a:last-child
   ) {
     --tone: var(--surf);
     --tone-end: var(--surf-end);
@@ -35,7 +36,8 @@
     #publication, #education, [data-pf="epigraphix-ai"], [data-folio="epigraphix-ai"],
     [data-lo-record="codtech"], .lo-cert:nth-child(3n), .skill-example:nth-child(2),
     [data-project-filter="vision"], [data-lo-filter="intelligence"], [data-story-to="1"],
-    .lo-contact-links [href^="tel:"], .cinema-index-link, .film-audio-actions button:nth-child(4)
+    .lo-contact-links [href^="tel:"], .cinema-index-link, .film-audio-actions button:nth-child(4),
+    [data-step="1"] .story-caption a, .industry-index a:nth-child(3), [data-chapters] button:nth-child(4n+3)
   ) {
     --tone: var(--sunset);
     --tone-end: var(--sunset-end);
@@ -45,7 +47,8 @@
     #photo-story, #skills, #contact, [data-pf="quietnote"], [data-folio="quietnote"], [data-lo-record="hse"],
     [data-project-filter="security"], [data-lo-filter="systems"], [data-story-to="2"], #clearProjects,
     .campus-dismiss, .archive-shortcut, [data-proof-view="workflow"], [data-gallery-view="workflow"],
-    .film-audio-actions button:nth-child(5)
+    .film-audio-actions button:nth-child(5), [data-step="2"] .story-caption a,
+    [data-chapters] button:nth-child(4n)
   ) {
     --tone: var(--orchid);
     --tone-end: var(--orchid-end);
@@ -55,7 +58,7 @@
     #new-films, #project-gallery, #certifications, [data-pf="aegisforge-x"], [data-folio="aegisforge-x"],
     [data-lo-record="mca"], [data-lo-category="systems"], [data-project-filter="experiment"],
     .lo-contact-links [href*="linkedin.com"], .campus-open, .campus-prev, .lo-explore a:first-child,
-    .film-audio-actions button:nth-child(3)
+    .film-audio-actions button:nth-child(3), .campus-picture-source, [data-chapters] button:nth-child(4n+1)
   ) {
     --tone: var(--azure);
     --tone-end: var(--azure-end);
@@ -64,7 +67,7 @@
   #main :is(
     [data-folio="deciphera"], [data-lo-record="skybrisk"], .skill-example:last-child, [data-lo-filter="all"],
     [data-lo-category="intelligence"], .lo-contact-links [href*="github.com"], .lo-links a:last-child,
-    .film-audio-actions button:first-child
+    .film-audio-actions button:first-child, .industry-index a:nth-child(2)
   ) {
     --tone: var(--iris);
     --tone-end: var(--iris-end);
@@ -72,16 +75,23 @@
   }
 
   /* Alternate the second action so it stays distinct beside any project. */
-  #main #projects .card-links a + a, #main .screen-actions a[download], #main .lo-atlas-save,
-  #main .lo-contact-links [download] {
+  #main #projects .card-links a + a, #main .lo-atlas-save, #main .lo-contact-links [download] {
     --tone: var(--surf);
     --tone-end: var(--surf-end);
     --vivid-ink: var(--night-ink);
   }
-  #main #projects [data-pf="assenttag"] .card-links a + a,
-  #main #projects [data-pf="aegisforge-x"] .card-links a + a {
+  #main #projects [data-pf="assenttag"] .card-links a + a {
     --tone: var(--sunset);
     --tone-end: var(--sunset-end);
+  }
+  #main #projects [data-pf="aegisforge-x"] .card-links a + a {
+    --tone: #ff79b8;
+    --tone-end: #ff9475;
+  }
+  #main .screen-actions a[download], #main #projects [data-pf="deciphera"] .card-links a + a {
+    --tone: #c7f83a;
+    --tone-end: #37f3bd;
+    --vivid-ink: var(--night-ink);
   }
   #main .pf-evidence-link {
     --tone: var(--azure);
@@ -94,36 +104,81 @@
     --tone-end: var(--orchid-end);
   }
 
+  /* Keep the glint inside the painted surface, behind labels and icons.
+     Only the first background layer moves, for one pass per interaction. */
   #main :is(
     .card-links a, .pf-evidence-link, .screen-actions a, .lo-links a, .lo-contact-links a, .film-audio-actions button,
     .lo-more-certs summary, .lo-atlas-save, .cinema-index-link, .archive-shortcut,
     .campus-open, .campus-next, .campus-prev, .campus-dismiss, :where(#clearProjects),
+    .campus-view-actions a, .lo-grade, .story-caption a, .lo-position-body > .lo-link, .premiere-foot a,
+    .screen-card > .screen-program > summary, .screen-card > .film-language > summary,
+    .industry-index a, [data-chapters] button, .screen-actions select, .film-language-fields select,
     .story-controls button, .folio-edition button, .folio-proof-controls button, .lo-filters button, .filters button
   ) {
-    --accent-fill: linear-gradient(114deg, var(--tone) 4%, var(--tone-end) 96%);
-    --shadow-tint: color-mix(in srgb, var(--tone-end) 39%, transparent);
-    background: linear-gradient(#ffffff1a, transparent 53%), var(--accent-fill) !important;
-    border-color: color-mix(in srgb, var(--tone) 80%, #141533) !important;
+    --accent-fill: linear-gradient(111deg, var(--tone) 6%, var(--tone-end) 94%);
+    --shadow-tint: color-mix(in srgb, var(--tone-end) 48%, transparent);
+    --edge-bevel: inset 0 1px 0 #ffffffa3, inset 0 -2px 0 #090c3b42, inset 1px 0 0 #ffffff4a;
+    --glint: 115%;
+    background:
+      linear-gradient(113deg,transparent 39%,#ffffff0c 44%,#ffffff20 48%,transparent 51%,#ffffff17 53%,transparent 59%)
+        var(--glint) center / 260% 100% no-repeat,
+      linear-gradient(#fff3, transparent 31%, transparent 76%, #0a0d2a15),
+      repeating-linear-gradient(115deg, #ffffff0c 0 1px, transparent 1px 4px),
+      var(--accent-fill) !important;
+    border-color: color-mix(in srgb, var(--tone) 76%, #141533) !important;
     color: var(--vivid-ink) !important;
-    box-shadow: inset 0 1px 0 #ffffff61, inset 0 -2px 0 #0711351c,
-                0 7px 17px -7px var(--shadow-tint);
+    box-shadow: var(--edge-bevel), 0 6px 15px -6px var(--shadow-tint);
     text-shadow: none;
     font-weight: 665;
     text-decoration-color: currentColor;
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.lo-grade, :disabled) {
+        transition: translate .17s ease, box-shadow .18s ease;
+      }
+      &:focus-visible:not(:disabled) {
+        --glint: -15%;
+        transition: background-position-x .62s ease-out;
+      }
+      @media (hover: hover) {
+        &:hover:not(.lo-grade, :disabled) {
+          --glint: -15%;
+          translate: 0 var(--lift, -2px);
+          box-shadow: var(--edge-bevel), 0 10px 21px -8px var(--shadow-tint);
+          transition: background-position-x .62s ease-out, translate .17s ease, box-shadow .18s ease;
+        }
+        &:active:not(.lo-grade, :disabled) {
+          translate: 0 var(--press, 1px);
+          box-shadow: inset 0 2px 4px #090c3b45;
+        }
+      }
+    }
   }
-  #main :is(.story-controls, .folio-edition, .folio-proof-controls, .lo-filters, .filters)
+  #main :is(.story-controls, .folio-edition, .folio-proof-controls, .lo-filters, .filters, [data-chapters])
   button:not([aria-pressed="true"], [aria-current="true"], .active) {
     --accent-fill: linear-gradient(112deg,
-      color-mix(in srgb, var(--tone) 34%, var(--film-stock)),
-      color-mix(in srgb, var(--tone-end) 17%, var(--film-stock)));
+      color-mix(in srgb, var(--tone) 35%, var(--film-stock)),
+      color-mix(in srgb, var(--tone-end) 22%, var(--film-stock)));
     color: var(--film-copy) !important;
     border-color: color-mix(in srgb, var(--tone-end) 56%, var(--film-stock)) !important;
-    box-shadow: inset 0 1px var(--edge-glow), 0 3px 10px #0e1a4b13;
+    box-shadow: var(--edge-bevel), 0 3px 10px #0e1a4b13;
   }
   #main :is(.filters, .lo-filters) button { min-height: 40px; }
   #main :is(.filters, .lo-filters, .folio-edition, .folio-proof-controls) button[aria-pressed="true"] {
     text-underline-offset: .27em;
     text-decoration-thickness: 2px;
+  }
+  #main #experience .industry-index { gap: .45rem; }
+  #main :is(.industry-index a, .lo-position-body > .lo-link, .campus-view-actions a) {
+    padding: .52em .8em;
+    border-radius: .8em;
+  }
+  #main #photo-story .story-caption a, #main #education .lo-grade { border-radius: 10px; }
+  #main :is(.lo-position,.lo-citation) .lo-plus {
+    border-radius: 50%;
+    color: var(--vivid-ink);
+    background: linear-gradient(125deg, var(--tone), var(--tone-end));
+    box-shadow: inset 0 1px #ffffff8a, inset 0 -2px #1109342e;
   }
   #main #projects .search-box {
     background: var(--film-toolbar);
@@ -140,15 +195,43 @@
   }
   #main #contact .lo-service-icon { border-radius: 8px; background: #fff; }
   #main #contact .lo-link span:last-child { margin-inline-start: auto; }
+  #main .premiere-foot { gap: 12px; }
+  #main .premiere-foot a {
+    border-radius: 14px;
+    padding: .8em 1.12em;
+    text-decoration: none;
+  }
+  /* Keep drawers flush with their film. The colored marker identifies
+     chapters and audio controls even when both are closed. */
+  #main .screen-card > :is(.film-language, .screen-program) > summary {
+    --accent-fill: linear-gradient(115deg, #34256c, #151e42 84%);
+    --edge-bevel: inset 0 1px #ffffff25, inset 0 -1px #06092055;
+    --vivid-ink: #fff;
+    --lift: 0px;
+    --press: 0px;
+    width: auto;
+    box-shadow: var(--edge-bevel);
+  }
+  #main .screen-card > .screen-program > summary {
+    --accent-fill: linear-gradient(115deg, #08445a, #151e42 84%);
+    padding-inline: var(--film-padding);
+  }
+  #main .screen-card > .screen-program { padding-inline: 0; }
+  #main .screen-card > .screen-program > :not(summary) { margin-inline: var(--film-padding); }
+  #main .screen-card > .screen-program > [data-chapters] { margin-top: 10px; }
+  #main .screen-card > .screen-program > summary::marker { color: var(--surf); }
+  #main .screen-card > .film-language > summary::marker { color: #ffaac6; }
   #main .screen-card :is(.film-audio-actions button, .film-language-fields select, .screen-actions select) {
     border-radius: 10px;
     min-height: 35px;
   }
-  #main .screen-card .screen-actions select {
-    background: linear-gradient(116deg, #393b89, #222967);
-    border-color: #7c8ef5;
-    color: white;
+  #main .screen-card :is(.screen-actions, .film-language-fields) select {
+    --tone: #1153c2;
+    --tone-end: #4822ba;
+    --vivid-ink: white;
+    background-color: #19244b !important;
   }
+  #main .screen-card .film-language-fields label + label select { --tone: #8920ac; --tone-end: #562bbc; }
   #main .screen-program button time { color: inherit; font-weight: 700; }
 
   /* Reflections only touch the mount. Photos, diagrams and films keep their
@@ -208,18 +291,12 @@
   }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    #main :is(.card-links a, .pf-evidence-link, .screen-actions a, .lo-links a, .lo-contact-links a,
-      .plate-link, .lo-explore > a, .skill-example, .lo-more-certs summary, .lo-atlas-save,
-      .filters button, .lo-filters button, .folio-edition button) {
+    #main :is(.plate-link, .lo-explore > a, .skill-example) {
       transition: translate .2s ease, box-shadow .2s ease;
     }
-    #main :is(.card-links a, .pf-evidence-link, .screen-actions a, .lo-links a, .lo-contact-links a,
-      .plate-link, .lo-explore > a, .skill-example, .lo-more-certs summary, .lo-atlas-save,
-      .filters button, .lo-filters button, .folio-edition button):hover {
+    #main :is(.plate-link, .lo-explore > a, .skill-example):hover {
       translate: 0 -2px;
       box-shadow: inset 0 1px #ffffff6b, 0 8px 19px -8px color-mix(in srgb, var(--tone) 65%, transparent);
     }
-    #main :is(.card-links a, .screen-actions a, .lo-links a, .lo-contact-links a,
-      .filters button, .lo-filters button, .folio-edition button):active { translate: 0 1px; }
   }
 }

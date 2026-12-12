@@ -48,6 +48,8 @@
   const layer = document.createElement('div');
   layer.className = 'portfolio-backdrop';
   layer.setAttribute('aria-hidden', 'true');
+  const reflection = document.createElement('span');
+  reflection.className = 'reflected-light';
   const shadow = layer.attachShadow({mode: 'open'});
   const sheet = document.createElement('style');
   sheet.textContent = `
@@ -60,7 +62,8 @@
     video[data-current],video[data-outgoing] {opacity:1}
     @media(prefers-reduced-motion:reduce) {video {transition:none}}
   `;
-  shadow.append(sheet);
+  layer.append(reflection);
+  shadow.append(sheet, document.createElement('slot'));
   body.prepend(layer);
   body.classList.add('portfolio-backdrop-on');
 
@@ -137,7 +140,10 @@
     cancelLoad();
     finishFade();
     current?.pause();
-    if (unload || !matchesTarget()) {
+    // A foreground film can start just after the playlist advances, while
+    // its next clip is still buffering. Keep the last frame of this scene
+    // visible. On resume, sync() loads the requested slot if it differs.
+    if (unload || current?.dataset.scene !== active?.key) {
       release(current);
       current = null;
       layer.removeAttribute('data-ready');
