@@ -13,6 +13,33 @@ def playing(page, topic, index=None):
     }""", arg=[topic, index])
 
 
+def verify_scroll(page, test):
+    current = page.locator('.portfolio-backdrop video[data-current]')
+
+    def camera():
+        return current.evaluate("""v => {
+            const t = new DOMMatrix(getComputedStyle(v).transform);
+            const box = v.getBoundingClientRect();
+            return [t.m42, t.m11, box.top <= 0 && box.bottom >= innerHeight];
+        }""")
+
+    origin = camera()
+    for position in (125, 0):
+        page.evaluate("y => scrollTo({top:y, behavior:'instant'})", position)
+        page.wait_for_function("""() => {
+            const host = document.querySelector('.portfolio-backdrop');
+            const rate = host.shadowRoot.querySelector('video[data-current]').playbackRate;
+            return rate > 1 && rate <= 1.28;
+        }""")
+        expect(current).to_have_js_property('playbackRate', 1)
+        pan, scale, covered = camera()
+        test.check(covered, 'Scrolling keeps both video edges outside the viewport')
+        if position:
+            test.check(pan < origin[0] - 10 and scale > origin[1] + .01, 'The video pans and zooms on scroll')
+        else:
+            test.check([pan, scale, covered] == origin, 'Scrolling back restores the composition and normal speed')
+
+
 with run_suite('ambient') as (browser, test):
     with browser.new_context(viewport={'width': 1366, 'height': 800}) as context:
         page = test.page(context)
@@ -33,6 +60,7 @@ with run_suite('ambient') as (browser, test):
                 && scenes.every(s => portfolioClips[s.topic])
                 && new Set(scenes.map(s => s.topic)).size === groups.length;
         }"""), 'Ten topics cover 50 distinct background films in two resolutions')
+        verify_scroll(page, test)
         # Seek close to the transition rather than waiting for five full loops.
         for n in (1, 2, 3, 4, 0):
             current.evaluate('v => v.currentTime = v.duration - 1')
@@ -59,10 +87,16 @@ with run_suite('ambient') as (browser, test):
 
     with browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3) as context:
         page = test.page(context)
-        page.add_init_script("Object.defineProperty(navigator.connection, 'saveData', {value:true})")
+        page.add_init_script("Object.defineProperty(navigator.connection, 'saveData', {value:true, configurable:true})")
         test.visit(page)
         expect(page.locator('.portfolio-backdrop')).to_have_count(1)
         expect(page.locator('.portfolio-backdrop video')).to_have_count(0)
+        page.evaluate("""() => {
+            delete navigator.connection.saveData;
+            navigator.connection.dispatchEvent(new Event('change'));
+        }""")
+        playing(page, 'workspace', 0)
+        verify_scroll(page, test)
 
     with browser.new_context(viewport={'width': 1440, 'height': 900}, device_scale_factor=2) as context:
         page = test.page(context)

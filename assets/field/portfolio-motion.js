@@ -29,7 +29,8 @@
   const sheet = document.createElement('style');
   sheet.textContent = `
     video {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;
-      opacity:0;transition:opacity 800ms ease;transform:scale(1.08) translateY(var(--scene-pan,0%))}
+      opacity:0;transition:opacity 800ms ease,transform 240ms cubic-bezier(.2,.7,.3,1);
+      transform:translate3d(0,var(--scene-pan,0%),0) scale(var(--scene-zoom,1.08))}
     video[data-current],video[data-outgoing] {opacity:1}
     @media(prefers-reduced-motion:reduce) {video {transition:none}}
   `;
@@ -43,6 +44,7 @@
   let active, current, incoming, outgoing;
   let frame, delay, timeout, fade;
   let foreground = false;
+  let lastY = window.scrollY, drive = 0, boost = 0, rateTimer;
 
   function staticPreference() {
     return preference.matches || connection?.saveData || root.classList.contains('paused') ||
@@ -71,7 +73,32 @@
     release(incoming);
     incoming = null;
   }
+  function resetRate() {
+    clearTimeout(rateTimer);
+    rateTimer = drive = boost = 0;
+    if (current && current.playbackRate !== 1) current.playbackRate = 1;
+  }
+  // Smooth the scroll impulse separately from layout. Stop ticking once the
+  // video settles back to normal speed, even if the clip changed mid-scroll.
+  function easeRate() {
+    if (!current || current.paused || document.hidden || foreground || staticPreference()) return resetRate();
+    boost += (drive - boost) * .35;
+    drive *= .8;
+    if (Math.max(drive, boost) < .005) return resetRate();
+    const rate = 1 + Math.round(boost * 100) / 100;
+    if (current.playbackRate !== rate) current.playbackRate = rate;
+    rateTimer = setTimeout(easeRate, 50);
+  }
+  function onScroll() {
+    schedule();
+    const delta = Math.abs(window.scrollY - lastY);
+    lastY = window.scrollY;
+    if (!delta || !current || current.paused) return;
+    drive = Math.min(.28, drive + delta / window.innerHeight);
+    if (!rateTimer) easeRate();
+  }
   function stop(unload) {
+    resetRate();
     cancelLoad();
     finishFade();
     current?.pause();
@@ -145,6 +172,7 @@
     if (!active) return;
     if (staticPreference()) return stop(true);
     if (document.hidden || foreground) return stop(false);
+    schedule();
     if (current?.dataset.scene === active.key) {
       if (current.paused) current.play().catch(() => {});
     } else if (!delay) {
@@ -154,6 +182,14 @@
   function select(stage) {
     cancelLoad();
     const initial = !active;
+    // Keep the outgoing shot in place while the new section starts its pan.
+    for (const video of [current, outgoing]) {
+      if (!video) continue;
+      for (const prop of ['--scene-pan', '--scene-zoom']) {
+        if (video.dataset.scene === stage.key) video.style.removeProperty(prop);
+        else if (!video.style.getPropertyValue(prop)) video.style.setProperty(prop, layer.style.getPropertyValue(prop));
+      }
+    }
     active = stage;
     layer.dataset.scene = stage.key;
     layer.dataset.topic = stage.scene.topic;
@@ -182,8 +218,17 @@
     }
     if (!best) return;
     if (best !== active) select(best);
-    const progress = Math.min(1, Math.max(0, (focus - bounds.top) / bounds.height));
-    layer.style.setProperty('--scene-pan', ((progress - .5) * -6).toFixed(3) + '%');
+    if (foreground || staticPreference()) return;
+    // The opening is already partly in view at scrollY = 0. Give it a full
+    // camera move from there. The scale covers the pan at both extremes.
+    const hero = best.key === 'hero';
+    const position = hero ? window.scrollY / Math.max(innerHeight * .5, bounds.bottom + window.scrollY - focus)
+                          : (focus - bounds.top) / bounds.height;
+    const progress = Math.min(1, Math.max(0, position));
+    const pan = hero ? -9 * progress : 6 - 15 * progress;
+    const zoom = hero ? 1.08 + .12 * progress : 1.14 + .07 * progress;
+    layer.style.setProperty('--scene-pan', pan.toFixed(3) + '%');
+    layer.style.setProperty('--scene-zoom', zoom.toFixed(4));
   }
   function schedule() {
     if (!frame && !document.hidden) frame = requestAnimationFrame(paint);
@@ -206,7 +251,7 @@
   window.addEventListener('pagehide', () => stop(false));
   window.addEventListener('pageshow', () => { paint(); sync(); });
   window.addEventListener('resize', schedule);
-  window.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('scroll', onScroll, {passive:true});
   updateForeground();
   paint();
 })();

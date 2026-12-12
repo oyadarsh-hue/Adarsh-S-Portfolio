@@ -1,25 +1,38 @@
 /* The page supplies the chapter film. Keep the original editorial photographs,
    diagrams and controls in the foreground and let the page show through the mats. */
-body.folio-home.portfolio-backdrop-on {
-  --film-copy: #f6f7ff;
-  --film-secondary: #dfdff7;
-  --film-warm: #ccadff;
-  --film-cool: #67f2d5;
-  --film-line: rgb(184 179 255 / .31);
-  --film-panel: rgb(20 22 47 / .86);
-  --film-toolbar: rgb(14 16 36 / .9);
-  background-color: #090a1b;
-  color: var(--film-copy);
+body.folio-home {
+  --film-copy: #101737;
+  --film-secondary: #303956;
+  --film-warm: #6321b8;
+  --film-cool: #00645e;
+  --film-orange: #993709;
+  --film-pink: #a30f62;
+  --film-blue: #1f4ab4;
+  --film-line: rgb(80 71 151 / .27);
+  --film-panel: rgb(255 255 255 / .81);
+  --film-toolbar: rgb(248 249 255 / .90);
+  --film-shadow: rgb(35 27 97 / .22);
+  --film-halo: 0 1px 5px #ffffff8a;
+  --film-stock: #f6f7ff;
 }
-html[data-theme="dark"] body.folio-home.portfolio-backdrop-on {
-  --film-copy: #f8f6ff;
-  --film-secondary: #e2dfef;
-  --film-warm: #e4c1ff;
-  --film-cool: #a6dee9;
-  --film-line: rgb(222 216 255 / .32);
-  --film-panel: rgb(7 9 26 / .9);
-  --film-toolbar: rgb(15 21 36 / .76);
-  background-color: #050612;
+html[data-theme="dark"] body.folio-home {
+  --film-copy: #f8f8ff;
+  --film-secondary: #dfe1f7;
+  --film-warm: #ceafff;
+  --film-cool: #62efde;
+  --film-orange: #ffb977;
+  --film-pink: #ff99da;
+  --film-blue: #92caff;
+  --film-line: rgb(196 190 255 / .33);
+  --film-panel: rgb(12 15 38 / .85);
+  --film-toolbar: rgb(18 21 44 / .90);
+  --film-shadow: rgb(3 3 20 / .65);
+  --film-halo: 0 1px 5px #040617c7;
+  --film-stock: #15182f;
+}
+body.folio-home.portfolio-backdrop-on {
+  background-color:var(--film-stock);
+  color:var(--film-copy);
 }
 
 .folio-home.portfolio-backdrop-on #main,
@@ -53,7 +66,7 @@ html[data-theme="dark"] body.folio-home.portfolio-backdrop-on {
    lettering. Keep that photographic detail faint enough to see the live shot. */
 .folio-home.portfolio-backdrop-on #main :is(
   .work-cover > .window-photo, .cinema-projection > .cinema-booth,
-  .lo-skills-panorama > .lo-panorama-photo, .folio-contact-head > .lo-contact-photo
+  .folio-contact-head > .lo-contact-photo
 ) { opacity: .14 !important; }
 .folio-home.portfolio-backdrop-on #main :is(.cinema-work-cover > .cinema-code-detail, .lo-paper-image) {
   opacity: .82;
@@ -80,7 +93,7 @@ html[data-theme="dark"] body.folio-home.portfolio-backdrop-on {
   .section-directory, .work-tools, .lo-footer
 ) :is(h2, h3, h4, p, small, .section-label, .lo-kicker, .lo-lead, summary) {
   color: var(--film-copy);
-  text-shadow: 0 1px 4px #0c101a9e;
+  text-shadow: var(--film-halo);
 }
 .folio-home.portfolio-backdrop-on #main :is(.story-heading, .plate-head, .lo-about-copy, .lo-skill-heading, .lo-cert-heading, .experience-intro) em,
 .folio-home.portfolio-backdrop-on #main :is(.lo-education-overview > .lo-head, .lo-panorama-ink, .lo-cert-heading) .lo-title i {
@@ -120,7 +133,7 @@ html[data-theme="dark"] body.folio-home.portfolio-backdrop-on {
   .pf-title h3 a, .pf-brief dt, .pf-brief dd, .pf-brief h4, .lo-explore small
 ) {
   color: var(--film-copy);
-  text-shadow: 0 1px 4px #0c101aa8;
+  text-shadow: var(--film-halo);
 }
 .folio-home.portfolio-backdrop-on #main :is(.paper-spread .lo-plate-caption, .art-credit) {
   background: var(--film-toolbar);
@@ -138,16 +151,16 @@ html[data-theme="dark"] body.folio-home.portfolio-backdrop-on {
 .folio-home.portfolio-backdrop-on #main .story-stage { background-color: var(--film-panel); }
 
 /* Photo edges echo the section's accent. Keep the overlay off the images. */
-#main {--rim:#ac8bff;--sheet:#161932}
-#main :is(#experience,#about,#development-in-focus,[data-folio=assenttag],[data-pf=assenttag]) {--rim:#4bd9c8}
-#main :is(#education,#publication,[data-folio=epigraphix-ai],[data-pf=epigraphix-ai]) {--rim:#ffb774}
-#main :is(#skills,#contact,[data-folio=quietnote],[data-pf=quietnote]) {--rim:#fa89d9}
-#main :is(#certifications,#new-films,[data-folio=aegisforge-x],[data-pf=aegisforge-x]) {--rim:#79bbff}
+#main {--rim:var(--film-warm);--sheet:var(--film-stock)}
+#main :is(#experience,#about,#development-in-focus,[data-folio=assenttag],[data-pf=assenttag]) {--rim:var(--film-cool)}
+#main :is(#education,#publication,[data-folio=epigraphix-ai],[data-pf=epigraphix-ai]) {--rim:var(--film-orange)}
+#main :is(#skills,#contact,[data-folio=quietnote],[data-pf=quietnote]) {--rim:var(--film-pink)}
+#main :is(#certifications,#new-films,[data-folio=aegisforge-x],[data-pf=aegisforge-x]) {--rim:var(--film-blue)}
 #main :is(.lo-cert,.lo-tool-group,.skill-example,.lo-school[data-lo-record],.lo-employer,
           .project-card[data-pf],.plate-link,.desk-spread,.lo-paper-copy,.lo-research-method) {
-  border:1px solid color-mix(in srgb,var(--rim) 48%,#191931) !important;
+  border:1px solid color-mix(in srgb,var(--rim) 50%,var(--film-stock)) !important;
   border-radius:22px;
-  box-shadow:0 15px 42px -16px #050413b3,inset 0 1px 0 #fff1;
+  box-shadow:0 15px 42px -16px var(--film-shadow),inset 0 1px 0 #fff1;
   overflow:clip;
 }
 #main :is(.story-stage,.edu9-frame,.lo-campus-atlas,.work-cover,.lo-paper-image,.lower-place-print,
@@ -155,12 +168,14 @@ html[data-theme="dark"] body.folio-home.portfolio-backdrop-on {
   border-radius:14px;
   overflow:clip;
 }
-#main #about .lo-portrait-print {background:linear-gradient(140deg,#8c74ff,#69f6de);color:#101128}
+#main #about .lo-portrait-print {background:linear-gradient(140deg,#a385ff,#69f6de);color:#101128}
+#main #about .lower-place-print {background:linear-gradient(140deg,#b49bff,#f9bce0)}
+#main #about .lower-place-print img {border-radius:9px}
 #main .lo-portrait-print img {border-radius:9px}
 #main .specialty-list {margin-bottom:24px;color:var(--film-cool)}
-#main .specialty-list li:nth-child(2) {color:#f6acf0}
-#main .specialty-list li:last-child {color:#ffbc84}
-#main :is(.desk-kicker,.desk-credits,.lo-kicker,.pf-title .pf-label,.screen-card .screen-description small) {
+#main .specialty-list li:nth-child(2) {color:var(--film-pink)}
+#main .specialty-list li:last-child {color:var(--film-orange)}
+#main :is(.desk-kicker,.desk-credits,.lo-kicker,.pf-title .pf-label) {
   color:var(--rim);
 }
 #main :is(.folio-gallery-inner,.section-directory,.section-wrap,.reel-inner,.premiere-inner) {
@@ -173,31 +188,31 @@ html[data-theme="dark"] body.folio-home.portfolio-backdrop-on {
   border:1px solid var(--film-line);font-weight:650;
 }
 .section-directory summary::-webkit-details-marker {display:none}
-.section-directory summary span {width:10px;height:10px;border:solid #c896ff;border-width:0 2px 2px 0;rotate:45deg}
+.section-directory summary span {width:10px;height:10px;border:solid var(--film-warm);border-width:0 2px 2px 0;rotate:45deg}
 .section-directory[open] summary span {rotate:225deg}
 .section-directory nav {
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));
   border-radius:16px;margin-top:10px;padding:10px;gap:4px;
 }
 .section-directory nav a {padding:12px;border-radius:10px;font-size:.95rem}
-.section-directory nav a:hover {background:#6348b9}
+.section-directory nav a:hover {background:#6348b9;color:white}
 #main #project-gallery {
-  --folio-shell:#191b35;--folio-type:var(--film-copy);--folio-line:var(--film-line);
+  --folio-shell:var(--film-stock);--folio-type:var(--film-copy);--folio-line:var(--film-line);
   --folio-paper:var(--film-panel);--folio-accent:var(--rim);
 }
-#main .folio-plate-label :is(small,i) {color:var(--rim)}
-#main .folio-plate-label b {letter-spacing:-.045em;font-weight:660}
-#main .folio-plate-image {border:0;border-radius:15px}
-#main .folio-plate-label {padding-inline:10px;padding-bottom:12px}
-#main :is(.folio-edition,.folio-proof-controls) {background:#101326e8;border:1px solid #ffffff4a;border-radius:16px;padding:4px;gap:4px}
+#main #project-gallery .folio-plate-label :is(small,i) {color:var(--rim)}
+#main #project-gallery .folio-plate-label b {letter-spacing:-.045em;font-weight:660}
+#main #project-gallery .folio-plate-image {border:0;border-radius:15px}
+#main #project-gallery .folio-plate-label {padding-inline:clamp(3px,.7vw,10px);padding-bottom:12px}
+#main :is(#project-gallery .folio-edition,#projects .folio-proof-controls) {background:var(--film-toolbar);border:1px solid var(--film-line);border-radius:16px;padding:4px;gap:4px}
 #main :is(.filters,.lo-filters,.folio-edition,.folio-proof-controls) button {border-radius:12px}
 #main #projects .pf-title .card-links a {border-radius:50px;padding:.7em 1.15em}
 #main #projects .pf-title h3 {letter-spacing:-.05em}
 #main :is(.lo-tool-group,.lo-cert,.skill-example) {border-radius:15px}
 #main :is(.lo-tool-group,.lo-cert) {padding:clamp(15px,1.65vw,24px)}
 #main :is(.lo-tools-grid,.lo-cert-grid) {gap:14px}
-#main .lo-tool-group:nth-child(3n + 2), #main .skill-example:nth-child(2) {--rim:#79e8eb}
-#main .lo-tool-group:nth-child(3n), #main .skill-example:nth-child(3) {--rim:#d2a7ff}
+#main .lo-tool-group:nth-child(3n + 2), #main .skill-example:nth-child(2) {--rim:var(--film-cool)}
+#main .lo-tool-group:nth-child(3n), #main .skill-example:nth-child(3) {--rim:var(--film-warm)}
 #main .lo-tool-group::before {display:none}
 #main #skills .lo-tool-group h3 {color:var(--rim)}
 #main .lo-tool-group li {padding:5px 9px;border-radius:8px}
@@ -222,5 +237,102 @@ html[data-theme="dark"] body.folio-home.portfolio-backdrop-on {
 }
 #main #about .lo-links .lo-link:last-child {--action:var(--folio-indigo)}
 #main .lo-explore {border-radius:16px;overflow:clip}
-#main #contact .lo-contact-inner {text-shadow:0 1px 7px #070718}
-#main #contact .lo-mail {color:#9af3ef}
+#main #contact .lo-contact-inner {text-shadow:var(--film-halo)}
+#main #contact .lo-mail {color:var(--film-cool)}
+
+/* Keep lettering on the page distinct from credits printed directly over photographs. */
+#main :is(#education,#skills,#certifications,#about,#contact,#publication) {
+  --ink12:var(--film-copy);
+  --quiet:var(--film-secondary);
+  --key:var(--film-line);
+  --sheet:var(--film-stock);
+  --ice:var(--rim);
+}
+#main #development-in-focus {
+  --frame-title:var(--film-copy);
+  --frame-note:var(--film-secondary);
+  --frame-accent:var(--rim);
+  --frame-mat:transparent;
+}
+#main :is(.cinema-marquee-copy,.cinema-projection-copy,.work-cover .section-head,.archive-head,.premiere-foot,
+          .lo-skills-panorama,.folio-contact-title,.lo-contact-inner,.lo-footer)
+      :is(h2,h3,p,.section-label,.lo-title,.lo-kicker,.lo-link,.lo-plate-caption) {
+  color:var(--film-copy);
+  text-shadow:var(--film-halo);
+}
+#main :is(#new-films,#projects,#showreel,#contact) :is(h2,h3) em,
+#main :is(#about,#skills) .lo-title .lo-line-mask + .lo-line-mask,
+#main #contact .lo-title i,
+#main #experience .experience-intro h2 span {color:var(--rim)}
+#main #contact .lo-link:hover {color:var(--film-warm)}
+#main :is(#new-films .folio-bill a,.search-box,.pf-stack li) {
+  border-radius:12px;
+  box-shadow:none;
+  background:var(--film-panel);
+  border:1px solid var(--film-line);
+  color:var(--film-copy);
+}
+#main .folio-bill img {border-radius:8px}
+#main .folio-bill a:first-child {--rim:var(--film-pink)}
+#main .folio-bill a :is(b,small) {color:var(--rim)}
+#main #projects .search-box input {background:transparent;color:var(--film-copy)}
+#main #projects .search-box input::placeholder {color:var(--film-secondary)}
+#main #experience .lo-employer {
+  --lane-text:var(--film-copy);
+  --lane-divider:var(--film-line);
+  --lane-panel:var(--film-panel);
+}
+#main #experience .experience-id span {color:var(--film-secondary)}
+#main #experience [data-lo-record="skybrisk"] {--rim:var(--film-warm)}
+#main #experience [data-lo-record="codtech"] {--rim:var(--film-orange)}
+#main #skills .lo-panorama-photo {border-radius:16px}
+#main #skills .skill-example-copy strong span {color:var(--rim)}
+#main #publication .lo-research-method ol > li {background:var(--film-stock);border-radius:10px}
+#main #education .edu9-frame {background:var(--film-toolbar);border:1px solid var(--film-line)}
+#main #education .lo-campus-atlas {background:none}
+#main #education .campus-frame-bar {color:var(--film-copy)}
+#main #education .lo-atlas-tile {border-radius:10px}
+body #main figure.screen-card[data-clip] {
+  --film-paper:var(--film-stock);
+  --film-ink:var(--film-copy);
+  --film-secondary:var(--film-copy);
+  --film-accent:var(--rim);
+  box-shadow:0 14px 34px -12px var(--film-shadow);
+}
+body #main figure.screen-card[data-clip] .screen-description small {color:var(--rim)}
+
+#main #projects .cinema-work-cover .section-deck {
+  border-inline-start:3px solid var(--rim);
+  border-radius:0 12px 12px 0;
+  background:var(--film-toolbar);
+}
+#main #new-films .cinema-machine figcaption,
+#main #showreel .film-credit,
+#main #skills .lo-skills-panorama .lo-plate-caption a {color:var(--film-secondary)}
+#main #education .lo-card-photo-credit {
+  color:#fff;
+  background:#0c1025e6;
+  border-radius:6px;
+}
+#main #education .lo-card-photo-credit:hover {text-decoration:underline}
+#main #publication .lo-paper-copy {padding:clamp(16px,2.2vw,35px)}
+#main #publication .cinema-comparison {
+  background:var(--film-stock);
+  border-color:var(--film-line);
+  border-radius:14px;
+}
+#main #publication .cinema-comparison :is(figcaption,.cinema-compare-control) {color:var(--film-copy)}
+#main #publication .cinema-comparison :is(a,.cinema-method-label) {color:var(--film-orange)}
+#main #publication .cinema-compare-control input {accent-color:var(--film-warm)}
+#main #publication .cinema-divider {background:#fec576}
+#main #publication .lo-research-method li {border-color:var(--rim)}
+#main #publication .lo-research-method li:nth-child(2) {--rim:var(--film-cool)}
+#main #publication .lo-research-method li:nth-child(3) {--rim:var(--film-warm)}
+#main #publication .lo-research-method li h4::before {color:var(--rim)}
+#main #projects .pf-stack li {background:var(--film-toolbar);color:var(--film-copy)}
+#main :is(#photo-story,#showreel) .story-stage {border:1px solid var(--film-line)}
+@media (max-width:700px) {
+  /* Stacked text crosses the code photograph at phone widths. */
+  .folio-home.portfolio-backdrop-on #main #projects .cinema-code-detail {opacity:.20}
+  #main #project-gallery .folio-plate-label {padding-inline-start:10px}
+}

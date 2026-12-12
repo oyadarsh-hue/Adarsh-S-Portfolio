@@ -1,11 +1,11 @@
 /* Six accent colors tie actions and photographic mounts to the portfolio. */
 :root {
-  --folio-indigo: #7440e0;
-  --folio-teal: #00796f;
-  --folio-berry: #be2170;
-  --folio-copper: #b5440e;
-  --folio-blue: #215ed8;
-  --folio-plum: #9b31c3;
+  --folio-indigo: #5b39e5;
+  --folio-teal: #00796a;
+  --folio-berry: #c0197e;
+  --folio-copper: #bb381e;
+  --folio-blue: #2056df;
+  --folio-plum: #9525d0;
   --action-paper: #f3f5ff;
   --action-ink: #0d0e24;
   --mount: var(--folio-indigo);
@@ -31,6 +31,16 @@
 :is(.menu-button, a[href*="linkedin.com"], #transcribe) { --action: var(--folio-blue); }
 :is(.campus-dismiss, #cancel, #clearProjects) { --action: var(--folio-berry); }
 
+/* Keep adjacent download/contact links visually distinct. */
+.lo-contact-links .lo-link[href*="github.com"] { --action: var(--folio-plum); }
+.lo-contact-links .lo-link[href^="tel:"] { --action: var(--folio-copper); }
+:where(.card-links, .v8-cover-actions, .screen-actions) a[download] + a { --action: var(--folio-blue); }
+
+/* Derive a second, slightly deeper hue from the chosen action color. */
+@supports (color: oklch(from red l c h)) {
+  :where(a, button, summary) { --action-end: oklch(from var(--action) calc(l - .055) calc(c + .025) calc(h + 25)); }
+}
+
 :is(.industry-thumb, [data-frame-time]) {
   border-color: color-mix(in srgb, var(--action) 70%, var(--action-paper)) !important;
 }
@@ -39,17 +49,18 @@
 :is(
   button:not(.industry-thumb, [data-frame-time], :where(#themeToggle, #menuButton)),
   .cinema-index-link, .archive-shortcut,
-  .screen-actions > a, .card-links > a, .pf-evidence-link, .lo-links > .lo-link,
+  .screen-actions > a, .card-links > a, .pf-evidence-link, .lo-links > .lo-link, .lo-contact-links > .lo-link,
   .lo-atlas-save, .campus-view-actions > a, .studio-top nav > a, .download,
   .v8-cover-actions > a, .actions > .button, .tool-actions > a,
   .summary-actions > a, .summary-explore > a, .proof-links > a,
   .evidence-links > a, .return-home, .lo-more-certs > summary
 ) {
-  --action-fill: color-mix(in srgb, var(--action) 20%, var(--action-paper));
+  --action-fill: color-mix(in srgb, var(--action) 27%, var(--action-paper));
+  --action-tail: color-mix(in srgb, var(--action-end, var(--action)) 14%, var(--action-paper));
   border-radius: 12px;
   --action-text: var(--action-ink);
   /* Earlier homepage and case editions set these properties with ID selectors. */
-  background: linear-gradient(120deg, color-mix(in srgb, var(--action-fill) 94%, white), var(--action-fill)) !important;
+  background: linear-gradient(112deg, var(--action-fill) 5%, var(--action-tail) 95%) !important;
   color: var(--action-text) !important;
   border-color: color-mix(in srgb, var(--action) 72%, var(--action-ink)) !important;
 }
@@ -62,16 +73,18 @@
   box-decoration-break: clone;
 }
 
-/* Solid ink indicates primary actions and the currently selected option. */
+/* A saturated gradient indicates primary actions and the currently selected option. */
 :is(
   .return-home, .proof-links > a, .card-links > a, .v8-cover-actions > a, .lo-links > a, .screen-actions > a, .pf-evidence-link,
   .button.primary, .tool-actions .primary, .summary-primary, .actions .primary,
   .download, .lo-atlas-save, .lo-more-certs > summary,
-  button[aria-pressed="true"], button[aria-selected="true"],
+  button[aria-pressed="true"]:not(:where(.industry-thumb, [data-frame-time], #themeToggle)), button[aria-selected="true"],
   button[aria-checked="true"], .story-controls button[aria-current="true"],
   .story-controls button.active
 ) {
   --action-fill: var(--action);
+  --action-tail: var(--action-end, var(--action));
+  box-shadow: inset 0 1px #ffffff42, 0 5px 16px -6px color-mix(in srgb, var(--action) 64%, transparent);
   --action-text: white;
 }
 
@@ -85,10 +98,20 @@ button:disabled {
   cursor: not-allowed;
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.summary-actions, .v8-cover-actions, .screen-actions, .card-links, .lo-links, .lo-contact-links) > a {
+    transition: translate .2s ease, box-shadow .2s ease;
+    &:hover {
+      translate: 0 -2px;
+      box-shadow: 0 7px 18px -5px color-mix(in srgb, var(--action) 57%, transparent);
+    }
+  }
+}
+
 @media (hover: hover) {
   :is(button:enabled,
       .summary-actions > a, .v8-cover-actions > a, .tool-actions > a,
-      .screen-actions > a, .card-links > a, .actions > .button):hover {
+      .screen-actions > a, .card-links > a, .actions > .button, .lo-links > a, .lo-contact-links > a):hover {
     text-decoration: underline;
     text-underline-offset: .18em;
   }

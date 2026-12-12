@@ -19,7 +19,7 @@
     root.dataset.theme = mode;
     theme.setAttribute('aria-pressed', String(mode === 'dark'));
     theme.title = mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
-    document.querySelector('meta[name="theme-color"]').content = mode === 'dark' ? '#050612' : '#090a1b';
+    document.querySelector('meta[name="theme-color"]').content = mode === 'dark' ? '#070818' : '#f6f7ff';
   }
   theme.addEventListener('click', () => {
     chosenTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -65,6 +65,23 @@
   });
   mobileMenu.addEventListener('change', () => setMenu(false));
 
+  const bar = document.querySelector('.site-bar');
+  const sections = [...document.querySelectorAll('main > section[id]')];
+  const links = [...nav.querySelectorAll('a[href^="#"]')];
+  function highlightSection() {
+    const target = sections.find(el => {
+      const box = el.getBoundingClientRect();
+      return box.top <= innerHeight * .38 && box.bottom > innerHeight * .38;
+    });
+    const hash = target ? '#' + target.id : '#home';
+    const link = links.find(a => a.hash === hash);
+    if (nav.querySelector('a[aria-current]') !== (link || null)) {
+      for (const a of links) a.removeAttribute('aria-current');
+      link?.setAttribute('aria-current', 'location');
+    }
+    const length = root.scrollHeight - innerHeight;
+    bar.style.setProperty('--reading', length > 0 ? Math.max(0, Math.min(1, scrollY / length)) : 0);
+  }
   const hero = document.querySelector('.hero');
   const watches = new Set();
   const frames = [...document.querySelectorAll('.card-image,.scene-window')];
@@ -91,6 +108,7 @@
   let scheduled = false;
   function paint() {
     scheduled = false;
+    highlightSection();
     const still = systemMotion.matches;
     for (const anchor of typeFrames) {
       const box = anchor.getBoundingClientRect();
@@ -162,7 +180,7 @@
   window.addEventListener('storage', event => {
     if (event.key === themeKey || !event.key) { chosenTheme = read(themeKey); applyTheme(); }
   });
-  window.addEventListener('scroll', () => { if (!systemMotion.matches) queuePaint(); }, {passive:true});
+  window.addEventListener('scroll', () => { queuePaint(); }, {passive:true});
   window.addEventListener('resize', queuePaint);
   applyMotion();
 

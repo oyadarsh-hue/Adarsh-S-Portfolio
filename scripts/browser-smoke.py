@@ -9,6 +9,16 @@ def check_theme(page, test, expected):
     expect(page.locator('html')).to_have_attribute('data-theme', expected)
     button = page.locator('#themeToggle')
     expect(button).to_have_attribute('aria-pressed', str(expected == 'dark').lower())
+    expect(button).to_be_visible()
+    test.check(page.evaluate('''light => {
+        const value = (selector, property) => {
+            const rgb = getComputedStyle(document.querySelector(selector))[property].match(/[0-9]+/g);
+            return (+rgb[0] + +rgb[1] + +rgb[2]) / 3;
+        };
+        const title = value('#hero-title', 'color');
+        const header = value('.site-bar', 'backgroundColor');
+        return light ? title < 70 && header > 210 : title > 210 && header < 70;
+    }''', expected == 'light'), f'The {expected} theme paints distinct title and header colors')
     test.check(bool(button.get_attribute('aria-label') or button.inner_text().strip()),
                'Theme control has an accessible name')
 
@@ -49,6 +59,9 @@ with run_suite('portfolio') as (browser, test):
             return i.naturalWidth > 0 && parseFloat(style.borderTopLeftRadius) < 16
                 && style.clipPath === 'none';
         }'''), 'Original portrait decodes inside a rectangular frame')
+        page.locator('.signature').click()
+        page.wait_for_function('scrollY < 2')
+        test.check(True, 'The sticky logo returns to the top from About')
         page.locator('#themeToggle').focus()
         page.keyboard.press('Space')
         check_theme(page, test, 'dark')

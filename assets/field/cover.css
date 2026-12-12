@@ -1,51 +1,81 @@
 /* The opening uses the same video plane as the rest of the page. */
 body.folio-home {
-  --canvas: #090a1b;
-  --haze: #08091edb;
-  --glass: #17172eaa;
-  --edge: #edeaff3d;
-  --copy: #f8f9ff;
-  --sub: #e2e1f4;
-  background: var(--canvas) url(../ambient/workspace.webp) center top / cover fixed;
+  --canvas:#070818;
+  --haze:#070819ed;
+  --glass:#141531cf;
+  --edge:#c8cbff50;
+  --copy:#fafaff;
+  --sub:#e4e7ff;
+  --bar:#08091be8;
+  --menu:#101229;
+  --accent:#c3a7ff;
+  --status:#50fcb7;
+  --status-halo:#24fbae27;
+  --name-gradient:linear-gradient(111deg,#ac85ff 9%,#ff77da 52%,#ffac65);
+  --role-gradient:linear-gradient(90deg,#40f4cd,#63cdff 50%,#c6a0ff);
+  --hero-shade:linear-gradient(97deg,var(--haze) 3%,#06061ace 32%,#17103347 64%,#100d3447),
+    linear-gradient(0deg,#06051ae8,transparent 62%,#0807227a),
+    radial-gradient(ellipse at 88% 47%,#a423ed6b,transparent 55%);
+  --chapter-shade:linear-gradient(120deg,var(--haze),#0709209c 75%,#0b0927bf);
+  background-color:var(--canvas);
+  background-image:var(--hero-shade),url(../ambient/workspace.webp);
+  background-size:cover; background-attachment:fixed; background-position:center;
 }
-[data-theme="dark"] body.folio-home {
-  --canvas:#050612;
-  --haze:#040411ed;
-  --glass:#0c1026ce;
-  --sub:#d7daf1;
+:root[data-theme="light"] body.folio-home {
+  --canvas:#f6f7ff;
+  --haze:#f8f9ffed;
+  --glass:#ffffffc9;
+  --edge:#4a58a02b;
+  --copy:#101238;
+  --sub:#293054;
+  --bar:#ffffffec;
+  --menu:#ffffff;
+  --accent:#6635d9;
+  --status:#00ac72;
+  --status-halo:#00b57d21;
+  --name-gradient:linear-gradient(108deg,#6a37ea 12%,#ce27b5 48%,#f4543c);
+  --role-gradient:linear-gradient(98deg,#00788c,#1853c5 46%,#702bc7 87%);
+  --hero-shade:radial-gradient(ellipse at 10% 38%,#ffffffad,transparent 48%),
+    linear-gradient(104deg,#f1f7ffed 6%,#f0f0ffde 33%,#dcd8ff4a 66%,#f8d4ff70),
+    linear-gradient(0deg,#f8faffed 0%,#e9f3ff60 49%,#f4faff70);
+  --chapter-shade:linear-gradient(110deg,#f6f9fff0,#f0f0ffbe 64%,#e5f6ffda);
 }
-body.folio-home.portfolio-backdrop-on { background-image: none; }
-.folio-home .portfolio-backdrop::after,
-[data-theme] .folio-home .portfolio-backdrop::after {
-  background: linear-gradient(90deg, var(--haze) 3%, #07091ec7 33%, #10102554 66%, #09091d80),
-    linear-gradient(0deg,#060619e0,transparent 54%,#0a091c69),
-    radial-gradient(ellipse at 84% 47%, #932dda69, transparent 51%);
+body.folio-home.portfolio-backdrop-on {background-image:none}
+body.folio-home.portfolio-backdrop-on > .portfolio-backdrop::after {
+  background:var(--chapter-shade);
 }
-.folio-home .portfolio-backdrop:not([data-scene="hero"])::after {
-  background:linear-gradient(120deg,var(--haze),#0709209c 75%,#0b0927bf);
+body.folio-home.portfolio-backdrop-on > .portfolio-backdrop[data-scene="hero"]::after {
+  background:var(--hero-shade);
 }
 .studio-width {width:min(86%,1260px);margin-inline:auto}
 .site-bar, #main .hero, .work-index {color:var(--copy)}
 .site-bar {
-  position:relative;z-index:6;
-  background:#07081ac9;
+  position:sticky;top:0;z-index:8;
+  background:var(--bar);
   backdrop-filter:blur(18px);
-  border-bottom:1px solid #d5dfff21;
+  border-bottom:1px solid var(--edge);
+  box-shadow:0 6px 28px #27106009;
 }
 .site-bar header, #nav, .studio-actions, .reach, .reach span, #nav summary,
 .availability, .studio-button {display:flex;align-items:center}
 .site-bar header {min-height:clamp(76px,6.2vw,96px);justify-content:space-between;gap:15px}
-.signature img {display:block;width:clamp(60px,5vw,76px)}
+.signature img {display:block;width:clamp(68px,5.8vw,88px);height:auto}
+html:has(.site-bar) {scroll-padding-top:clamp(88px,7vw,108px)}
+.site-bar::after {
+  content:"";position:absolute;bottom:-1px;left:0;width:100%;height:3px;
+  background:linear-gradient(90deg,#00d2cf,#5655ff 40%,#ec38bb 72%,#ff8d32);
+  transform-origin:left;transform:scaleX(var(--reading,0));pointer-events:none;
+}
 #nav {
   gap:clamp(20px,2.35vw,42px);
   font:550 clamp(.88rem,1.07vw,1.02rem)/1.45 var(--body);
   color:var(--sub);
 }
 #nav a, #nav summary {cursor:pointer;position:relative;padding:10px 0;transition:color .2s}
-#nav a:is(:focus-visible,:hover,[aria-current]), #nav summary:hover {color:white}
+#nav a:is(:focus-visible,:hover,[aria-current]), #nav summary:hover {color:var(--accent)}
 #nav > a::after {
   content:"";position:absolute;inset:auto 0 0;height:2px;transform:scaleX(0);
-  background:linear-gradient(90deg,#8857ff,#f487fe);border-radius:3px;transition:transform .2s;
+  background:linear-gradient(90deg,#7348ff,#f544bc);border-radius:3px;transition:transform .2s;
 }
 #nav > a:is(:hover,[aria-current])::after {transform:scaleX(1)}
 #more-links {position:relative}
@@ -59,7 +89,7 @@ body.folio-home.portfolio-backdrop-on { background-image: none; }
 #more-links[open] svg {rotate:180deg}
 #more-links div {
   display:grid;position:absolute;top:calc(100% + 8px);left:-20px;width:210px;
-  background:#101229;border:1px solid var(--edge);padding:10px;
+  background:var(--menu);border:1px solid var(--edge);padding:10px;
   border-radius:18px;box-shadow:0 24px 60px #0304128f;
 }
 #more-links a {padding:9px 15px;border-radius:10px}
@@ -67,27 +97,47 @@ body.folio-home.portfolio-backdrop-on { background-image: none; }
 .studio-actions {gap:16px}
 .site-bar button, .reach a {
   display:grid;place-items:center;border-radius:50%;width:43px;height:43px;
-  background:var(--glass)!important;border:1px solid var(--edge)!important;color:white!important;
+  background:var(--glass)!important;border:1px solid var(--edge)!important;color:var(--copy)!important;
 }
-#themeToggle[aria-pressed="false"] svg:first-child,
-#themeToggle[aria-pressed="true"] svg:last-child, .site-bar #menuButton {display:none}
+/* A sliding sun and moon make the selected mode visible at a glance. */
+html:not(.js) #themeToggle, .site-bar #menuButton {display:none}
+#themeToggle {
+  --disc:32px;
+  position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;
+  width:calc(var(--disc)*2 + 10px);height:calc(var(--disc) + 10px);padding:4px;
+  background:#e7e8fb!important;box-shadow:inset 0 1px 5px #30397814;
+}
+#themeToggle::before {
+  content:"";position:absolute;inset:4px auto auto 4px;z-index:-1;
+  width:var(--disc);height:var(--disc);border-radius:50%;
+  background:linear-gradient(150deg,#ffcf45,#ff8522);box-shadow:0 2px 8px #f3974957;
+  transition:translate .32s cubic-bezier(.2,.8,.2,1);
+}
+#themeToggle svg {color:#525580;width:18px;height:18px;stroke-width:2}
+#themeToggle svg:first-child {color:#3b1c00}
+#themeToggle[aria-pressed="true"] {background:#222344!important}
+#themeToggle[aria-pressed="true"]::before {
+  translate:var(--disc) 0;background:linear-gradient(145deg,#9962ff,#533be4);box-shadow:0 0 13px #a569ff66;
+}
+#themeToggle[aria-pressed="true"] svg {color:#b9b8d9}
+#themeToggle[aria-pressed="true"] svg:last-child {color:white}
 .studio-button {
   border-radius:100px;gap:14px;justify-content:center;
   padding:0 26px;min-height:54px;white-space:nowrap;
   font:700 clamp(15px,1.12vw,18px)/1.2 var(--body);
-  background:linear-gradient(110deg,#6841f5,#ac4bfb);
+  background:linear-gradient(108deg,#493bf2 5%,#922bdc 95%);color:white;
   box-shadow:0 6px 25px #6721fc4a,inset 0 1px 1px #ffffff57;
   transition:translate .25s,filter .25s;
 }
 .studio-button svg {stroke-width:2}
 .site-bar .studio-button {
-  background:linear-gradient(110deg,#fc658a,#ff9860);color:#200d24;
+  background:linear-gradient(110deg,#ff648f,#ffa333);color:#200d24;
   box-shadow:0 4px 21px #fd5c6629,inset 0 1px 1px #ffffff61;
   min-height:43px;font-size:.94rem;padding:0 21px;gap:12px;
 }
 .site-bar .studio-button svg {width:17px;stroke-width:2.3}
 .studio-button[download] {
-  background:linear-gradient(105deg,#34e4be,#56dcf8);color:#071b29;
+  background:linear-gradient(105deg,#26e9af,#41d2ff);color:#071b29;
   box-shadow:0 6px 25px #14c9e327,inset 0 1px 1px #ffffff68;
 }
 .studio-button:hover {translate:0 -3px;filter:brightness(1.1)}
@@ -100,26 +150,26 @@ body.folio-home.portfolio-backdrop-on { background-image: none; }
 #main .hero::before,#main .hero::after {content:none}
 .availability {
   gap:12px;margin:0 0 17px;
-  color:#ebedff;font:570 clamp(.85rem,1.08vw,1rem)/1.4 var(--body);
+  color:var(--sub);font:570 clamp(.85rem,1.08vw,1rem)/1.4 var(--body);
 }
 .availability::before {
-  content:"";width:9px;height:9px;border-radius:50%;background:#47f3aa;
-  box-shadow:0 0 0 5px #28ff9c1c,0 0 17px #30f9ad;
+  content:"";width:9px;height:9px;border-radius:50%;background:var(--status);
+  box-shadow:0 0 0 5px var(--status-halo),0 0 17px #30f9ad;
 }
 #main .hero #hero-title {
   font:760 clamp(4rem,8.55vw,8.1rem)/1 var(--body);
-  letter-spacing:-.06em;white-space:nowrap;color:#fff;text-shadow:none;
+  letter-spacing:-.06em;white-space:nowrap;color:var(--copy);text-shadow:none;
   margin:0 0 12px -.045em;padding:0;translate:0 var(--name-y,0);
 }
 #hero-title span {padding-right:.07em}
 #hero-title span, #main .hero .hero-role {
-  background:linear-gradient(103deg,#a37aff 7%,#f77bde 53%,#ff9779);
+  background:var(--name-gradient);
   background-clip:text;color:transparent;text-shadow:none;
 }
 #main .hero .hero-role {
   width:fit-content;
   padding-right:.08em;
-  background-image:linear-gradient(90deg,#53f0de,#64bbff 53%,#bc95ff);
+  background-image:var(--role-gradient);
   transform:translateX(calc(var(--role-shift,0px) * .45));
   font:650 clamp(1.7rem,3.04vw,3rem)/1.12 var(--body);letter-spacing:-.05em;
   margin:0;
@@ -127,17 +177,24 @@ body.folio-home.portfolio-backdrop-on { background-image: none; }
 #main .hero .intro-line {
   font:430 clamp(1rem,1.34vw,1.27rem)/1.62 var(--body);letter-spacing:-.01em;
   margin:21px 0 30px;padding:0;max-width:min(100%,29em);color:var(--sub);
-  text-shadow:0 1px 4px #0005;text-wrap:pretty;
+  text-wrap:pretty;
 }
 .reach {gap:12px;margin-top:32px}
 .reach a {width:41px;height:41px;transition:background .2s,translate .2s}
-.reach a:hover,.site-bar button:hover {background:#52429b!important;translate:0 -2px}
+.reach a {box-shadow:0 4px 14px #22196216}
+.reach a:nth-child(2) {color:#51bfff!important}
+.reach a:nth-child(3) {color:#ff89b6!important}
+[data-theme="light"] .reach a:nth-child(2) {color:#0863b6!important}
+[data-theme="light"] .reach a:nth-child(3) {color:#c71f6c!important}
+.reach a:hover,.site-bar #menuButton:hover {translate:0 -3px;border-color:var(--accent)!important}
+#themeToggle:hover {border-color:var(--accent)!important}
 .reach a:nth-child(2) svg {fill:currentColor}
-.reach img {filter:brightness(0) invert(1)}
+[data-theme="light"] .reach img {filter:brightness(0)}
+[data-theme="dark"] .reach img {filter:brightness(0) invert(1)}
 .reach span {gap:8px;margin-left:10px;padding-left:22px;border-left:1px solid var(--edge);font-size:.925rem;color:var(--sub)}
-.reach span svg {color:#bfa1ff;width:17px}
+.reach span svg {color:var(--accent);width:17px}
 .studio-portrait {
-  isolation:isolate;display:block;position:relative;justify-self:center;
+  isolation:isolate;display:block;position:relative;justify-self:center;color:#fff;
   width:min(67%,360px);aspect-ratio: .845; border-radius:8%;
   transform:perspective(1200px) rotateY(calc(var(--print-y,0deg)*.36)) rotateX(calc(var(--print-x,0deg)*.4)) rotate(calc(3.5deg + var(--portrait-drift,0deg)));
   transition:transform .35s ease-out;
@@ -155,7 +212,7 @@ body.folio-home.portfolio-backdrop-on { background-image: none; }
 .studio-portrait .portrait-mat {
   display:block;padding:3px;
   background:linear-gradient(135deg,#68fff6,#7396ff 22%,#bc72ff 52%,#ff82ce 77%,#ffa976);
-  box-shadow:0 16px 45px #0602187d,0 0 29px #b45cff52;
+  box-shadow:0 16px 48px #23126152,0 0 30px #af48fb61;
 }
 .studio-portrait .portrait-mat img {display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .studio-portrait::after {inset:11px;border:1px solid #ffffff3b;border-radius:6%;z-index:1}
@@ -179,8 +236,8 @@ body.folio-home.portfolio-backdrop-on { background-image: none; }
   display:flex;align-items:flex-end;justify-content:space-between;
   aspect-ratio:1.58;isolation:isolate;position:relative;overflow:hidden;
   padding:clamp(16px,1.55vw,26px);border:1px solid color-mix(in srgb,var(--tile) 62%,#09091e);
-  border-radius:20px;box-shadow:0 8px 20px #0507156b;
-  background:#08091b;
+  border-radius:20px;box-shadow:0 12px 28px -11px color-mix(in srgb,var(--shade) 70%,transparent);
+  background:#08091b;color:white;
 }
 .work-index a:nth-child(2){--tile:#54e5ce;--shade:#076865}
 .work-index a:nth-child(3){--tile:#ffbf6c;--shade:#9a4510}
@@ -188,13 +245,15 @@ body.folio-home.portfolio-backdrop-on { background-image: none; }
 .work-index a::before,.work-index img {content:"";position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .work-index img {object-fit:cover;z-index:-2;transition:scale .5s}
 .work-index a::before {
-  background:linear-gradient(0deg,#070718fa,transparent 85%),linear-gradient(45deg,var(--shade),transparent 92%);
+  background:linear-gradient(0deg,#05051cf7,transparent 75%),linear-gradient(52deg,var(--shade),transparent 92%);
+  box-shadow:inset 0 -3px 0 var(--tile);
+  border-radius:inherit;
 }
 .work-index a > svg:first-of-type {
   position:absolute;top:12%;width:clamp(34px,3.2vw,50px);height:auto;
-  padding:9px;stroke-width:1.9; color:var(--tile);
+  padding:9px;stroke-width:1.9; color:#101228;
   border-radius:12px;border:1px solid color-mix(in srgb,var(--tile) 46%,transparent);
-  background:color-mix(in srgb,var(--shade) 42%,#090c20cc);
+  background:var(--tile);box-shadow:0 2px 15px #0b051e66;
 }
 .work-index strong {font:680 clamp(18px,1.8vw,28px)/1.2 var(--body);letter-spacing:-.04em}
 .work-index .jump {color:var(--tile);width:24px;height:24px;align-self:flex-end;margin-bottom:3px;transition:translate .25s}
@@ -220,6 +279,8 @@ body.folio-home.portfolio-backdrop-on { background-image: none; }
   .work-index .jump {width:19px;height:19px;margin-bottom:1px}
 }
 @media(max-width:850px) {
+  #themeToggle {--disc:28px}
+  html:not(.js) .site-bar {position:relative}
   .js .site-bar #menuButton {display:grid}
   .site-bar header {min-height:68px;flex-wrap:wrap}
   #nav {order:3;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:12px}
@@ -227,7 +288,7 @@ body.folio-home.portfolio-backdrop-on { background-image: none; }
   .js #nav.open {
     display:grid;position:absolute;inset:100% 4% auto;width:auto;
     border-radius:18px;max-height:calc(100dvh - 80px);overflow:auto;
-    background:#11142bf7;box-shadow:0 18px 50px #0008;border:1px solid var(--edge);
+    background:var(--menu);box-shadow:0 18px 50px #0008;border:1px solid var(--edge);
   }
   #nav > a, #nav summary {padding:12px}
   #nav > a::after {content:none}
@@ -240,8 +301,9 @@ body.folio-home.portfolio-backdrop-on { background-image: none; }
   .reach span {margin-left:6px;padding-left:12px;font-size:14px}
 }
 @media(max-width:700px) {
-  body.folio-home .portfolio-backdrop[data-scene="hero"]::after {
-    background:linear-gradient(#110d328a 14%,#07091cba 46%,var(--haze) 86%);
+  body.folio-home {--hero-shade:linear-gradient(#110d3275 14%,#07091cba 46%,var(--haze) 86%)}
+  :root[data-theme="light"] body.folio-home {
+    --hero-shade:linear-gradient(#e6eaff93,#f8eeffb0 31%,#f4f7ffda 52%,#f0f7ffe0 83%);
   }
   #main .hero {display:flex;flex-direction:column;align-items:center;padding:45px 0 38px;gap:0}
   .identity {display:contents}
@@ -265,6 +327,7 @@ body.folio-home.portfolio-backdrop-on { background-image: none; }
 }
 @media(max-width:360px) {
   .work-index a {padding:10px}
+  #themeToggle {--disc:24px}
   .signature img {width:50px}
   .studio-actions {gap:6px}
   .studio-button {padding-inline:9px}
@@ -273,15 +336,12 @@ body.folio-home.portfolio-backdrop-on { background-image: none; }
 @media(prefers-reduced-motion:reduce){
   .studio-portrait {transform:rotate(3.5deg)}
   #main .hero .hero-role {transform:none}
+  .site-bar::after {display:none}
 }
-
-/* Preserve contrast before the player loads or when scripting is disabled. */
-body.folio-home:not(.portfolio-backdrop-on) {
-  background-image:linear-gradient(90deg,#06061aeb,#14153680),url(../ambient/workspace.webp);
+@media(max-width:380px) {
+  .site-bar header {gap:6px}
+  .site-bar .studio-button {padding-inline:11px;font-size:13px}
 }
-[data-theme="dark"] .site-bar {background:#040516f5}
-[data-theme="dark"] .studio-portrait::before {background:#131539c2}
-[data-theme="dark"] .work-index a::before {filter:brightness(.75)}
 @media(forced-colors:active) {
   #main .hero .hero-role, #hero-title span {color:CanvasText}
 }

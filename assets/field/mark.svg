@@ -1,4 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 48" role="img" aria-label="AS">
-  <defs><linearGradient id="ink" x2="1" y2=".5"><stop stop-color="#44f7ff"/><stop offset=".55" stop-color="#9382ff"/><stop offset="1" stop-color="#ff82de"/></linearGradient></defs>
-  <path fill="url(#ink)" d="M0 43 27 5h10l6 38h-9L30 15 11 43Zm17 0 6-8h6l1 8Zm27-1-1-8h17c6 0 8-6 2-6H52c-16 0-11-23 6-23h22l-6 9H56c-5 0-7 6-2 6h10c17 0 12 23-6 23H44Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 58" role="img" aria-label="Adarsh S">
+  <defs>
+    <linearGradient id="rise" x1="0" y1="1" x2=".9" y2="0">
+      <stop stop-color="#00dfc2"/><stop offset=".43" stop-color="#06a3f9"/><stop offset="1" stop-color="#473bff"/>
+    </linearGradient>
+    <linearGradient id="fold" x2=".35" y2="1">
+      <stop stop-color="#2824d6"/><stop offset=".48" stop-color="#6a49ff"/><stop offset="1" stop-color="#ac40ef"/>
+    </linearGradient>
+    <linearGradient id="flow" x1="0" y1="1" x2=".98" y2="0">
+      <stop stop-color="#9d32f1"/><stop offset=".42" stop-color="#ee25a6"/><stop offset=".78" stop-color="#ff5963"/><stop offset="1" stop-color="#ff9d15"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#rise)" d="M0 53 32 5h13L16 53Z"/>
+  <path fill="url(#fold)" d="M32 5h13l10 48H42Z"/>
+  <path fill="url(#flow)" d="M42 53h31c19 0 26-29 7-29H68c-5 0-3-7 2-7h21L99 5H70C49 5 43 35 62 35h12c5 0 3 6-2 6H50Z"/>
+  <path fill="#007eff" d="m21 53 8-12h6l2.5 12Z"/>
+  <circle fill="#ff9022" cx="99" cy="46" r="7"/>
 </svg>

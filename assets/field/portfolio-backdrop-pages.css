@@ -1,15 +1,24 @@
-/* Interior pages share one film layer. The reading surfaces follow the user's
-   theme, but copy on the footage always uses light ink. */
+/* Theme the film, page chrome, reading surfaces and picture frames together.
+   Captions printed directly on artwork retain their own contrast layer. */
 @media screen {
   .edition-v12:is([data-interior-edition], .studio-page) {
-    --bg: #f5f6ff;
-    --surface: #e9ecfa;
-    --elevated: #fff;
-    --text: #12152a;
-    --muted: #444963;
-    --border: #c9cde3;
-    --ink-accent: #5638c3;
-    --jewel: #653cdb;
+    --bg: #f4f5ff;
+    --surface: #e9edff;
+    --elevated: #fdfdff;
+    --text: #101536;
+    --muted: #353754;
+    --border: #c6c9e8;
+    --accent: #5124bf;
+    --ink-accent: var(--accent);
+    --jewel: #5e31df;
+    --nav-glass: #fafaffeb;
+    --film-veil: linear-gradient(110deg, #f8fafffa, #f1efffdb 45%, #ece6ff55),
+                 linear-gradient(transparent 36%, #e7f4ffdb);
+    --mobile-veil: linear-gradient(135deg, #f9faffef, #efeeffcd);
+    --mount-face: linear-gradient(145deg, #fff, #eef0ff);
+    --mount-edge: #6640df;
+    --mount-shadow: #2c176b54;
+    --panel-shadow: #2a216a52;
     --gem-light: #78f5df;
     --rim: #956dff;
     --im-signal: var(--gem-light);
@@ -17,35 +26,47 @@
     --backdrop-night: rgb(11 15 35 / 94%);
   }
   :root[data-theme="dark"] body.edition-v12 {
-    --bg: #0a0d1e;
-    --surface: #1c2240;
-    --elevated: #11162d;
+    --bg: #07091a;
+    --surface: #181d3c;
+    --elevated: #0e122b;
     --text: #fafaff;
     --muted: #c3c9e5;
     --border: #363f63;
     --ink-accent: var(--gem-light);
+    --nav-glass: #07081ae6;
+    --film-veil: linear-gradient(110deg, #05071aee, #080a22bd 48%, #1d124c70),
+                 linear-gradient(transparent 35%, #050620b0);
+    --mobile-veil: linear-gradient(135deg, #06091bde, #131435ba);
+    --mount-face: linear-gradient(145deg, #222947, #090d25);
+    --mount-edge: var(--gem-light);
+    --mount-shadow: #000d;
+    --panel-shadow: #040826aa;
   }
   .edition-v12:is([data-interior-edition="assenttag"], [data-interior-edition="workbench"]) {
+    --accent: #9b215a;
     --gem-light: #ffbb84;
     --rim: #ff609b;
   }
   .edition-v12[data-interior-edition="epigraphix-ai"] {
+    --accent: #8c3508;
     --gem-light: #ffe394;
     --rim: #ff8556;
   }
   .edition-v12[data-interior-edition="deciphera"] {
+    --accent: #81229a;
     --gem-light: #ffaedc;
     --rim: #ad72ff;
   }
   .edition-v12:is([data-interior-edition="aegisforge-x"], [data-interior-edition="lab"]) {
+    --accent: #1547ad;
     --gem-light: #7ee5ff;
     --rim: #6d78ff;
   }
   .edition-v12 :is(.folio-head, .studio-top) {
-    background: #07081ae6;
-    border-bottom-color: #d5dfff21;
+    background: var(--nav-glass);
+    border-bottom-color: var(--border);
     backdrop-filter: blur(18px);
-    color: #f8f9ff;
+    color: var(--text);
   }
   .edition-v12 :is(.folio-head .folio-brand, .studio-brand) { color: inherit; }
   body.edition-v12 :is(.folio-brand, .studio-brand) img {
@@ -53,21 +74,39 @@
     height: auto;
   }
   .edition-v12 .folio-head nav a { font: 600 clamp(.78rem, 1.1vw, .92rem)/1.3 var(--sans); }
-  .edition-v12 .folio-head nav a:hover { background: #8d7aff33; color: var(--gem-light); }
+  .edition-v12 .folio-head nav a:hover { background: #8d7aff22; color: var(--ink-accent); }
+  body.edition-v12 :is(#themeButton, #theme) {
+    background: #5229c7 !important;
+    border: 1px solid #623dda !important;
+    color: white !important;
+    text-decoration: none;
+    box-shadow: 0 3px 14px #4e31b02e;
+  }
+  [data-theme="dark"] body.edition-v12 :is(#themeButton, #theme) {
+    background: #85f9e5 !important;
+    border-color: #a1ffed !important;
+    color: #0e1530 !important;
+    box-shadow: 0 0 18px #54ffe03b;
+  }
+  body.edition-v12 #themeButton[aria-checked]::before { background: var(--bg); }
+  body.edition-v12 #themeButton[aria-checked] :is(.sun, .moon) { color: var(--text); }
+  body.edition-v12 #theme .theme-disc {
+    border-color: currentColor;
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
   .edition-v12 :is(.case-jump, .reader-jump, .tool-jump) a[aria-current] {
     background: var(--jewel);
     border-color: transparent;
     color: white;
   }
 
-  /* Darken the copy side, including on bright frames and narrow screens. */
+  /* The veil is strongest where the text sits. */
   body.edition-v12.portfolio-backdrop-on > .portfolio-backdrop::after {
-    background: linear-gradient(110deg, #06091bef 0%, #0a0d23b8 48%, #15113c88),
-                linear-gradient(transparent 35%, #080a20aa);
+    background: var(--film-veil);
   }
   @media (max-width: 850px) {
     body.edition-v12.portfolio-backdrop-on > .portfolio-backdrop::after {
-      background: linear-gradient(135deg, #06091bde, #131435ba);
+      background: var(--mobile-veil);
     }
   }
   body.portfolio-backdrop-on.edition-v12 :is(
@@ -78,7 +117,7 @@
   }
   body.portfolio-backdrop-on.edition-v12 :is(.case-splash, .summary-hero, .tool-hero, .studio-intro) {
     padding-block: clamp(2rem, 7svh, 5rem) clamp(1.5rem, 5svh, 4rem);
-    border-bottom-color: #d6ddff38;
+    border-bottom-color: var(--border);
   }
   .portfolio-backdrop-on :is(.tool-hero, .summary-hero) > .interior-scene { visibility: hidden; }
 
@@ -87,21 +126,16 @@
     .tool-hero > div:not(.interior-scene), .studio-intro-copy, .lost-cover main,
     .related-directories
   ) {
-    --text: #fff;
-    --ink: #fff;
-    --muted: #e1e6ff;
-    --ink-accent: var(--gem-light);
-    --cobalt: var(--gem-light);
-    --border: #d6ddff47;
+    --ink: var(--text);
+    --cobalt: var(--ink-accent);
     color: var(--text);
-    text-shadow: 0 2px 12px #05061f80;
   }
   body.portfolio-backdrop-on.edition-v12 :is(
     .case-contact-sheet h2, .case-contact-sheet strong, .lost-cover main h1,
     .lost-cover main p, .studio-intro-copy h1, .tool-hero .ed-title .im-word
   ) { color: inherit; }
   body.portfolio-backdrop-on.edition-v12 :is(.summary-kicker, .ed-kicker, .tool-hero .tool-eyebrow, .stage-nav, .v8-error-code) {
-    color: var(--gem-light);
+    color: var(--ink-accent);
     letter-spacing: .055em;
   }
   body.edition-v12 :is(a, button) { text-shadow: none; }
@@ -124,8 +158,8 @@
   .edition-v12 .case-series {
     padding: 4px 9px;
     border-radius: 7px;
-    background: var(--gem-light);
-    color: #0d1129;
+    background: var(--ink-accent);
+    color: var(--bg);
     text-shadow: none;
   }
   .edition-v12 :is(.summary-intro .ed-title, .cover-copy .ed-title, .lost-cover h1) {
@@ -135,8 +169,6 @@
     letter-spacing: -.07em;
   }
   .edition-v12 .lost-cover main h1 em { font: inherit; }
-  .edition-v12 .lost-cover #themeButton::before { background: #191d33; }
-  .edition-v12 .lost-cover #themeButton :is(.sun, .moon) { color: white; }
   /* Fit a full project name to the text column, including long names on tablets. */
   .edition-v12 .cover-copy,
   .edition-v12 .tool-hero > div:not(.interior-scene) { container-type: inline-size; }
@@ -171,24 +203,26 @@
     .tool-hero .tool-intro-note, .studio-monitor) {
     border: 2px solid transparent !important;
     border-radius: 22px;
-    background: linear-gradient(155deg, #212843, #0b1022) padding-box,
-                linear-gradient(125deg, var(--gem-light), #414a7455 44%, var(--rim)) border-box;
-    box-shadow: 0 24px 64px -24px #000d, 0 0 38px -18px var(--rim);
+    background: var(--mount-face) padding-box,
+                linear-gradient(125deg, var(--mount-edge), #a89ee1a8 44%, var(--rim)) border-box;
+    box-shadow: 0 24px 64px -24px var(--mount-shadow), 0 0 34px -19px var(--rim);
   }
+  body.edition-v12 :is(.case-splash .case-plate figcaption, .summary-photo-frame figcaption,
+    .summary-frame-label, .tool-intro-note strong, .tool-intro-note p) { color: var(--text); }
+  body.edition-v12 :is(.plate-caption a, .tool-intro-note .interior-credit) { color: var(--ink-accent); }
   .edition-v12 :is(.plate-aperture, .tool-hero-photo, .summary-photo-frame .summary-portrait,
     .sheet-stages img, .related-still img, .plate-views, .role-card, .proof-item, .lost-paths a) {
     border-radius: 12px;
   }
-  .edition-v12 .plate-views { background: #090b1d; border-color: #363f63; gap: 5px; }
+  .edition-v12 .plate-views { background: var(--bg); border-color: var(--border); gap: 5px; }
   .edition-v12 .plate-views button { border-radius: 9px; }
   .edition-v12 .sheet-stages img {
-    border-color: var(--gem-light);
-    box-shadow: 0 12px 30px -12px #030417;
+    border: 2px solid var(--mount-edge);
+    box-shadow: 0 12px 30px -12px var(--mount-shadow);
   }
   .edition-v12 .sheet-stages li + li img { border-color: var(--rim); }
   .edition-v12 .plate-workflow { background-color: var(--gem-light); color: #0a0d1e; }
   .edition-v12 .plate-workflow :is(h2, li) { color: inherit; }
-  .edition-v12 .tool-intro-note .interior-credit { color: var(--gem-light); }
   .edition-v12 .source-panel { --station: #78f5df; }
   .edition-v12 .translation-panel { --station: #c7acff; }
   .edition-v12 .export-panel { --station: #ffbb84; --control: #212843; }
@@ -200,14 +234,21 @@
   body.edition-v12 :is(.case-v3 .chapter, .recruiter-main > .summary-section,
     .tool-section, .studio-page .panel, .related-case) {
     border-radius: 20px;
-    box-shadow: 0 14px 40px -24px #040826aa;
+    box-shadow: 0 14px 40px -24px var(--panel-shadow);
   }
-  body.edition-v12 :is(.case-v3 .film-chapter, .export-panel, .summary-facts, .related-case, .lost-destinations) {
+  body.edition-v12 :is(.case-v3 .film-chapter, .export-panel, .lost-destinations) {
     background: var(--backdrop-night);
     color: #fff;
     border-color: #424964;
   }
-  body.edition-v12 .summary-facts { border-bottom: 2px solid var(--gem-light); }
+  body.edition-v12 :is(.summary-facts, .related-case) {
+    background: var(--backdrop-paper);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  body.edition-v12 .summary-facts { border-bottom: 2px solid var(--ink-accent); }
+  body.edition-v12 :is(.summary-facts dt, .related-topic, #related-section) { color: var(--ink-accent); }
+  body.edition-v12 #related-caption { color: var(--muted); }
   body.edition-v12 .lost-paths a { background: #191f38; border-color: #424964; }
   body.edition-v12 .case-brief :is(.case-lead, .case-role),
   body.edition-v12 .case-v3 .next-chapter > p { color: var(--text); }

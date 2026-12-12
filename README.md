@@ -4,11 +4,14 @@
 
 The opening pairs a studio-style AI adaptation of Adarsh’s headshot with software-development footage. The original JPEG remains in About and the recruiter overview. The new photo shortcuts lead to Projects, Internships, Education and Skills. The gallery below still rotates the five credited development photos.
 
+The header switch selects a bright daylight theme or a deep navy night theme. Both follow the system setting until a visitor chooses a theme. The site remembers that choice across pages in local storage. The AS logo in `assets/field/mark.svg` scales to any resolution.
+
 The portfolio serves **50 silent video backgrounds** from this repository. Ten topics each have five distinct clips. The footage illustrates the work, skills and settings. It does not document Adarsh’s actual classes or employers. The named schools and internship albums keep their own photographs.
 
 - `assets/field/portfolio-clips.js` lists each creator, original [Pexels](https://www.pexels.com/license/) source and local video paths. The workspace poster and the four shortcut images are frame grabs from these sources.
 - `assets/field/portfolio-scenes.js` assigns playlists, backup loops and still images to sections and pages. `portfolio-motion.js` loads one active clip, briefly overlapping the next for a crossfade. Backgrounds have no playback buttons.
 - The clips are up to eight seconds long and encoded as H.264 at 24 fps. They retain their original 3840 × 2160 resolution in `assets/ambient/uhd/`. The player selects UHD at 1920 physical pixels or wider, with 1280 × 720 files for smaller displays, narrow viewports, slow connections or UHD playback failures.
+- Scrolling changes the camera position and magnification within each section. Playback speeds up to 1.28× while scrolling, then eases back to 1×.
 - Backgrounds pause while a film or narration plays and while the tab is hidden. Reduced motion and data saving select still posters. No external video host or player library is required.
 - The cover layout lives in `assets/field/cover.css`. The shared button and frame palette is in `portfolio-colors.css`, with page-specific styles in `portfolio-backdrop-home.css` and `portfolio-backdrop-pages.css`.
 
