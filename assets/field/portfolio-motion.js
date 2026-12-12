@@ -309,7 +309,9 @@
     const nextBand = hero ? Math.max(0, Math.min(length - 1, Math.floor(window.scrollY / 150)))
                           : Math.max(0, Math.min(count - 1, Math.floor(progress * count)));
     if (best !== active || nextBand !== band) select(best, nextBand);
-    if (foreground || staticPreference()) return;
+    if (foreground) return;
+    // Posters ignore these values. Keep them current so switching off data
+    // saving starts the first video at the correct crop without a zoom jump.
     const strength = best.demoOnly ? .62 : 1;
     const pan = (hero ? -9 * progress : 6 - 15 * progress) * strength;
     const zoom = 1 + (hero ? .08 + .12 * progress : .14 + .07 * progress) * strength;
