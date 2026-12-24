@@ -9,6 +9,8 @@ function flash(button){if(reduced.matches)return;const b=button.getBoundingClien
 
 const button=document.querySelector('#themeToggle,#themeButton,#theme');
 if(!button)return;draw(button);button.classList.add('day-night');
+function sizeOptics(button){const w=button.offsetWidth;if(!w)return;const r=button.getBoundingClientRect(),cx=(r.left+r.right)/2,left=cx-w/2,right=cx+w/2;let gap=Math.max(0,Math.min(left,innerWidth-right));for(const sib of button.parentElement?.children||[]){if(sib===button)continue;const b=sib.getBoundingClientRect();if(!b.width||!b.height||b.bottom<r.top||b.top>r.bottom)continue;if(b.right<=cx)gap=Math.min(gap,Math.max(0,left-b.right));else if(b.left>=cx)gap=Math.min(gap,Math.max(0,b.left-right));}const scale=Math.min(1.22,1+2*Math.max(1,gap-1)/w);button.style.setProperty('--eclipse-visual-scale',String(scale));}
+sizeOptics(button);window.addEventListener('resize',()=>sizeOptics(button),{passive:true});
 let previous=root.dataset.theme==='dark';
 const sync=()=>{const dark=root.dataset.theme==='dark';if(dark!==previous){previous=dark;flash(button);}light(button,dark);};
 sync();new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme']});
